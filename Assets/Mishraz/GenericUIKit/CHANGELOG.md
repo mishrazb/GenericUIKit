@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.0] - 2026-12-14
+- Sprite sheet filled out to 128 sprites (same 2048x1024 texture): keys, potions, medals, crown, bomb, timer, ticket, padlock, lightbulb, shield; toggle switch, checkbox tick, radio buttons, slider handle, notification badges, tabs, input field, level-map nodes, speech bubble, loading spinner, divider; 21 more white icons.
+- Existing sprites keep their names; run Setup again to re-slice.
+
 ## [1.0.2] - 2026-12-14
 - Setup compiles on every supported Editor: the sprite edit-capability API is looked up at run time.
 - Kit moved to Assets/Mishraz/GenericUIKit (Asset Store upload folder; also installable as a UPM package from git).

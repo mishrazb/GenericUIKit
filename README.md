@@ -1,6 +1,6 @@
 # Generic UI Kit for Unity
 
-A free casual-game UI kit for Unity uGUI: a 74-sprite sheet (icons, coins, gems, buttons, progress and health bars, panels and overlays), Fredoka TextMeshPro fonts, prefabs and a demo scene. Works on Unity 2022.3 LTS and Unity 6.
+A free casual-game UI kit for Unity uGUI: a 128-sprite sheet (icons, coins, gems, items, buttons, toggles, tabs, progress and health bars, panels and overlays), Fredoka TextMeshPro fonts, prefabs and a demo scene. Works on Unity 2022.3 LTS and Unity 6.
 
 ![HUD preview](Media/Preview_HUD.png)
 ![Victory overlay](Media/Preview_Victory.png)
@@ -24,7 +24,8 @@ Full documentation: [Assets/Mishraz/GenericUIKit/README.md](Assets/Mishraz/Gener
 | Path | What |
 |---|---|
 | `Assets/Mishraz/GenericUIKit/` | The kit. This folder is the Asset Store upload and the UPM package. |
-| `Media/` | Store and README images, plus a layered PSD with one named layer per sprite |
+| `Media/` | Store and README images |
+| `Assets/Mishraz/GenericUIKit/Source/` | Layered PSD with one named layer per sprite, shipped with the package |
 | `Tools/` | Python scripts that draw the sheet (`gen.py`), the previews (`preview.py`) and the PSD (`make_psd.py`) |
 
 ## License

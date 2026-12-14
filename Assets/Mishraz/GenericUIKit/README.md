@@ -1,6 +1,6 @@
 # Generic UI Kit
 
-A casual-game UI kit for Unity uGUI: one sprite sheet with 74 sprites (icons, coins, gems, buttons, bars, panels and overlay pieces), TextMeshPro fonts, ready-made prefabs and a demo scene.
+A casual-game UI kit for Unity uGUI: one sprite sheet with 128 sprites (icons, coins, gems, items, buttons, controls, bars, panels and overlay pieces), TextMeshPro fonts, ready-made prefabs and a demo scene.
 
 ## Requirements
 
@@ -34,11 +34,12 @@ Running it again is safe. Sprites keep their IDs, so existing references survive
 |---|---|
 | Buttons (9-slice) | `Button_{Green, Blue, Red, Yellow, Purple, Grey}` + `_Pressed` |
 | Round buttons | `RoundButton_{Green, Blue, Red, Yellow, Grey}` |
-| Panels & overlays | `Panel_Light`, `Panel_Dark`, `Panel_Inset`, `Ribbon_{Red, Blue, Green}`, `Vignette`, `White_Square`, `White_Rounded`, `Checkbox_Box` |
+| Controls | `Toggle_Track_{On, Off}` (9-slice), `Toggle_Knob`, `Checkbox_Box`, `Checkbox_Check`, `Radio_{On, Off}`, `Slider_Handle`, `Badge_Dot`, `Badge_Count` (9-slice), `Tab_{Active, Inactive}` (9-slice), `Input_Field` (9-slice), `Level_Node`, `Level_Node_Done`, `Level_Node_Locked`, `Spinner` |
+| Panels & overlays | `Panel_Light`, `Panel_Dark`, `Panel_Inset`, `Ribbon_{Red, Blue, Green}`, `Vignette`, `White_Square`, `White_Rounded`, `Speech_Bubble`, `Divider` |
 | Bars | `Bar_Track`, `Bar_Fill_{Green, Red, Blue, Yellow, Purple}`, `Pill_Counter` |
-| Currency & items | `Coin_{Gold, Silver, Bronze}`, `Coin_Stack`, `Gem_{Blue, Green, Red, Purple}`, `Chest`, `Energy_Bolt` |
+| Currency & items | `Coin_{Gold, Silver, Bronze}`, `Coin_Stack`, `Gem_{Blue, Green, Red, Purple}`, `Medal_{Gold, Silver, Bronze}`, `Key_{Gold, Silver}`, `Potion_{Red, Blue, Green}`, `Chest`, `Crown`, `Bomb`, `Timer`, `Ticket`, `Padlock_Gold`, `Lightbulb`, `Shield_Item`, `Energy_Bolt` |
 | Status | `Heart_{Full, Half, Empty}`, `Star_{Full, Empty}` |
-| Icons (white, tint with Image.color) | Play, Pause, Close, Check, Plus, Minus, ArrowLeft, ArrowRight, Home, Settings, Lock, SoundOn, SoundOff, Music, Info, Question, Refresh, Trophy, Cart, User, Share, Star, Heart, Menu, Gift |
+| Icons (white, tint with Image.color) | Play, Pause, Close, Check, Plus, Minus, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Home, Settings, Lock, Unlock, SoundOn, SoundOff, Music, Info, Question, Refresh, Trophy, Leaderboard, Cart, User, Share, Star, Heart, Menu, Gift, Mail, Bell, Calendar, Clock, Shield, Hint, Search, Edit, Trash, Exit, Video, Globe, Download, Camera, Chat, Flag, Coin |
 
 The sheet is 2048×1024. For best batching, add it to a Sprite Atlas.
 

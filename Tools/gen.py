@@ -306,6 +306,223 @@ def _(c, w, h):
     c.save(); c.set_operator(cairo.OPERATOR_CLEAR); c.rectangle(44, 28, 8, 56); c.fill(); c.restore()
     c.move_to(48, 28); c.curve_to(30, 6, 18, 24, 46, 28); c.move_to(48, 28); c.curve_to(66, 6, 78, 24, 50, 28); stroke_w(c, 6)
 
+# ---------- v1.1 additions: items ----------
+def outline_fill(c, col, lw=8):
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(lw); c.stroke_preserve(); fill(c, col)
+def gloss(c, x, y, rx, ry, rot=-0.6, a=0.5):
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(1, ry/rx); c.arc(0, 0, rx, 0, 2*PI); c.restore(); fill(c, (1, 1, 1, a))
+
+def key_icon(c, w, h, col):
+    c.save(); c.translate(w/2, h/2); c.rotate(-PI/4); c.translate(-w/2, -h/2)
+    c.new_sub_path(); c.arc(40, 64, 26, 0, 2*PI); c.new_sub_path(); c.arc_negative(40, 64, 10, 2*PI, 0)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); outline_fill(c, col); c.set_fill_rule(cairo.FILL_RULE_WINDING)
+    c.move_to(64, 56); c.line_to(116, 56); c.line_to(116, 74); c.line_to(106, 74); c.line_to(106, 86); c.line_to(94, 86); c.line_to(94, 74); c.line_to(86, 74); c.line_to(86, 84); c.line_to(76, 84); c.line_to(76, 72); c.line_to(64, 72); c.close_path(); outline_fill(c, col)
+    c.restore()
+SPRITES.append(("Key_Gold", 128, 128, None, lambda c, w, h: key_icon(c, w, h, '#ffc93c')))
+SPRITES.append(("Key_Silver", 128, 128, None, lambda c, w, h: key_icon(c, w, h, '#dfe4ec')))
+
+def potion(c, w, h, col):
+    c.move_to(52, 14); c.line_to(76, 14); c.line_to(76, 40); c.curve_to(112, 52, 112, 118, 64, 118); c.curve_to(16, 118, 16, 52, 52, 40); c.close_path()
+    outline_fill(c, '#e8f3fb')
+    c.save(); c.move_to(52, 14); c.line_to(76, 14); c.line_to(76, 40); c.curve_to(112, 52, 112, 118, 64, 118); c.curve_to(16, 118, 16, 52, 52, 40); c.close_path(); c.clip()
+    c.rectangle(0, 66, w, h); fill(c, col); c.rectangle(0, 66, w, 6); fill(c, shade(col, 0.35)); c.restore()
+    rrect(c, 46, 6, 36, 16, 5); outline_fill(c, '#b26b34', 6)
+    gloss(c, 42, 82, 9, 20, 0.2, 0.55)
+for nm, col in [('Red', '#e5484d'), ('Blue', '#3b86e8'), ('Green', '#3fbf5f')]:
+    SPRITES.append((f"Potion_{nm}", 128, 128, None, (lambda col: lambda c, w, h: potion(c, w, h, col))(col)))
+
+@sprite("Shield_Item", 128, 128, None)
+def _(c, w, h):
+    c.move_to(64, 10); c.curve_to(84, 22, 104, 24, 112, 24); c.curve_to(112, 78, 96, 104, 64, 120); c.curve_to(32, 104, 16, 78, 16, 24); c.curve_to(24, 24, 44, 22, 64, 10); c.close_path(); outline_fill(c, '#3b86e8')
+    c.move_to(64, 24); c.curve_to(78, 32, 92, 34, 98, 34); c.curve_to(98, 74, 86, 94, 64, 106); c.close_path(); fill(c, shade('#3b86e8', -0.2))
+    star_path(c, 64, 62, 24, 11); fill(c, '#ffc93c')
+
+def medal(c, w, h, base, rim):
+    c.move_to(36, 4); c.line_to(58, 4); c.line_to(72, 50); c.line_to(50, 50); c.close_path(); outline_fill(c, '#e5484d', 6)
+    c.move_to(92, 4); c.line_to(70, 4); c.line_to(56, 50); c.line_to(78, 50); c.close_path(); outline_fill(c, '#3b86e8', 6)
+    c.arc(64, 82, 38, 0, 2*PI); outline_fill(c, rim, 8); c.arc(64, 82, 28, 0, 2*PI); fill(c, base)
+    star_path(c, 64, 83, 18, 8); fill(c, rim); gloss(c, 50, 68, 9, 5, -0.6, 0.55)
+for nm, (b, r) in COINS.items():
+    SPRITES.append((f"Medal_{nm}", 128, 128, None, (lambda b, r: lambda c, w, h: medal(c, w, h, b, r))(b, r)))
+
+@sprite("Crown", 128, 128, None)
+def _(c, w, h):
+    c.move_to(14, 40); c.line_to(40, 64); c.line_to(64, 24); c.line_to(88, 64); c.line_to(114, 40); c.line_to(104, 100); c.line_to(24, 100); c.close_path(); outline_fill(c, '#ffc93c')
+    rrect(c, 22, 96, 84, 18, 5); outline_fill(c, '#f5a524', 6)
+    for x, y in [(14, 38), (64, 22), (114, 38)]: c.arc(x, y, 9, 0, 2*PI); outline_fill(c, '#e5484d', 5)
+    c.arc(64, 78, 9, 0, 2*PI); fill(c, '#3aa6f0')
+
+@sprite("Bomb", 128, 128, None)
+def _(c, w, h):
+    c.arc(58, 76, 44, 0, 2*PI); outline_fill(c, '#343a4a')
+    c.save(); c.translate(80, 34); c.rotate(0.6); rrect(c, -12, -10, 24, 22, 4); c.restore(); outline_fill(c, '#6b7280', 6)
+    c.move_to(88, 26); c.curve_to(96, 12, 108, 18, 110, 8); c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(5); c.stroke()
+    star_path(c, 112, 10, 12, 5, 6); fill(c, '#ffc93c')
+    gloss(c, 40, 58, 12, 7, -0.7, 0.35)
+
+@sprite("Timer", 128, 128, None)
+def _(c, w, h):
+    rrect(c, 54, 6, 20, 16, 4); outline_fill(c, '#e5484d', 6)
+    c.arc(64, 72, 48, 0, 2*PI); outline_fill(c, '#e5484d'); c.arc(64, 72, 36, 0, 2*PI); fill(c, '#fffaf0')
+    c.move_to(64, 72); c.line_to(64, 46); c.move_to(64, 72); c.line_to(82, 80)
+    c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(7); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    c.arc(64, 72, 6, 0, 2*PI); fill(c, OUTLINE)
+
+@sprite("Ticket", 128, 128, None)
+def _(c, w, h):
+    c.save(); c.translate(64, 64); c.rotate(-0.25); c.translate(-64, -64)
+    c.move_to(12, 36); c.line_to(116, 36); c.line_to(116, 54); c.arc_negative(116, 64, 10, -PI/2, PI/2); c.line_to(116, 92); c.line_to(12, 92); c.line_to(12, 74); c.arc_negative(12, 64, 10, PI/2, -PI/2); c.close_path()
+    outline_fill(c, '#f5b424')
+    for y in range(42, 90, 10): c.rectangle(84, y, 4, 5); fill(c, OUTLINE)
+    star_path(c, 48, 64, 18, 8); fill(c, '#fffaf0'); c.restore()
+
+@sprite("Padlock_Gold", 128, 128, None)
+def _(c, w, h):
+    c.arc(64, 54, 28, PI, 2*PI); c.line_to(92, 64); c.move_to(36, 64); c.line_to(36, 54)
+    c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(22); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+    c.arc(64, 54, 28, PI, 2*PI); c.line_to(92, 64); c.move_to(36, 64); c.line_to(36, 54); c.set_source_rgba(*hexc('#9aa1ad')); c.set_line_width(12); c.stroke()
+    rrect(c, 20, 58, 88, 62, 12); outline_fill(c, '#ffc93c')
+    c.arc(64, 82, 9, 0, 2*PI); fill(c, OUTLINE); c.rectangle(60, 84, 8, 20); fill(c, OUTLINE)
+
+@sprite("Lightbulb", 128, 128, None)
+def _(c, w, h):
+    c.move_to(46, 92); c.curve_to(46, 74, 22, 66, 22, 46); c.curve_to(22, 20, 44, 6, 64, 6); c.curve_to(84, 6, 106, 20, 106, 46); c.curve_to(106, 66, 82, 74, 82, 92); c.close_path()
+    outline_fill(c, '#ffd23f'); gloss(c, 46, 34, 11, 7, -0.8, 0.6)
+    rrect(c, 44, 92, 40, 26, 6); outline_fill(c, '#9aa1ad', 6)
+    c.move_to(46, 104); c.line_to(82, 104); c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(4); c.stroke()
+
+# ---------- v1.1 additions: controls ----------
+def toggle_track(c, w, h, col):
+    rrect(c, 0, 0, w, h, h/2); fill(c, OUTLINE); rrect(c, 4, 4, w-8, h-8, h/2-4); fill(c, col)
+    rrect(c, 4, 4, w-8, 10, 6); fill(c, (0, 0, 0, 0.18))
+SPRITES.append(("Toggle_Track_On", 112, 60, (30, 30, 30, 30), lambda c, w, h: toggle_track(c, w, h, PALETTE['green'])))
+SPRITES.append(("Toggle_Track_Off", 112, 60, (30, 30, 30, 30), lambda c, w, h: toggle_track(c, w, h, '#4a5163')))
+@sprite("Toggle_Knob", 60, 60, None)
+def _(c, w, h):
+    c.arc(30, 32, 26, 0, 2*PI); fill(c, OUTLINE); c.arc(30, 30, 22, 0, 2*PI); fill(c, '#ffffff'); c.arc(30, 34, 16, 0, PI); fill(c, (0, 0, 0, 0.06))
+@sprite("Checkbox_Check", 72, 72, None)
+def _(c, w, h):
+    c.move_to(14, 38); c.line_to(30, 54); c.line_to(60, 16); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(18); c.stroke_preserve(); c.set_source_rgba(*hexc(PALETTE['green'])); c.set_line_width(10); c.stroke()
+@sprite("Radio_Off", 64, 64, None)
+def _(c, w, h): c.arc(32, 32, 28, 0, 2*PI); fill(c, OUTLINE); c.arc(32, 32, 23, 0, 2*PI); fill(c, '#fffaf0')
+@sprite("Radio_On", 64, 64, None)
+def _(c, w, h):
+    c.arc(32, 32, 28, 0, 2*PI); fill(c, OUTLINE); c.arc(32, 32, 23, 0, 2*PI); fill(c, '#fffaf0'); c.arc(32, 32, 13, 0, 2*PI); fill(c, PALETTE['blue'])
+@sprite("Slider_Handle", 72, 72, None)
+def _(c, w, h):
+    c.arc(36, 38, 32, 0, 2*PI); fill(c, OUTLINE); c.arc(36, 36, 27, 0, 2*PI); fill(c, '#fffaf0'); c.arc(36, 36, 14, 0, 2*PI); fill(c, PALETTE['yellow'])
+@sprite("Badge_Dot", 40, 40, None)
+def _(c, w, h): c.arc(20, 20, 18, 0, 2*PI); fill(c, '#ffffff'); c.arc(20, 20, 14, 0, 2*PI); fill(c, PALETTE['red'])
+@sprite("Badge_Count", 72, 48, (24, 24, 24, 24))
+def _(c, w, h): rrect(c, 0, 0, w, h, 24); fill(c, '#ffffff'); rrect(c, 4, 4, w-8, h-8, 20); fill(c, PALETTE['red'])
+def tab(c, w, h, face, line):
+    c.new_sub_path(); c.arc(w-28, 28, 22, -PI/2, 0); c.line_to(w-6, h); c.line_to(6, h); c.arc(28, 28, 22, PI, 1.5*PI); c.close_path()
+    c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(8); c.stroke_preserve(); fill(c, face)
+    rrect(c, 14, 12, w-28, 14, 7); fill(c, (1, 1, 1, line))
+SPRITES.append(("Tab_Active", 192, 80, (32, 8, 32, 32), lambda c, w, h: tab(c, w, h, '#f4ecdc', 0.6)))
+SPRITES.append(("Tab_Inactive", 192, 80, (32, 8, 32, 32), lambda c, w, h: tab(c, w, h, '#9aa1ad', 0.2)))
+@sprite("Input_Field", 192, 72, (28, 28, 28, 28))
+def _(c, w, h):
+    rrect(c, 0, 0, w, h, 20); fill(c, OUTLINE); rrect(c, 4, 4, w-8, h-8, 16); fill(c, '#ffffff'); rrect(c, 4, 4, w-8, 10, 8); fill(c, (0, 0, 0, 0.08))
+def level_node(c, w, h, base, locked):
+    c.arc(64, 68, 54, 0, 2*PI); fill(c, OUTLINE); c.arc(64, 68, 49, 0, 2*PI); fill(c, shade(base, -0.3)); c.arc(64, 62, 46, 0, 2*PI); fill(c, base)
+    gloss(c, 46, 40, 16, 8, -0.5, 0.25)
+    if locked:
+        c.arc(64, 52, 14, PI, 2*PI); c.set_source_rgba(1, 1, 1, 1); c.set_line_width(8); c.stroke()
+        rrect(c, 44, 52, 40, 30, 6); fill(c, '#ffffff')
+SPRITES.append(("Level_Node", 128, 128, None, lambda c, w, h: level_node(c, w, h, PALETTE['blue'], False)))
+SPRITES.append(("Level_Node_Done", 128, 128, None, lambda c, w, h: level_node(c, w, h, PALETTE['green'], False)))
+SPRITES.append(("Level_Node_Locked", 128, 128, None, lambda c, w, h: level_node(c, w, h, PALETTE['grey'], True)))
+@sprite("Speech_Bubble", 160, 128, None)
+def _(c, w, h):
+    rrect(c, 6, 6, 148, 92, 26); c.move_to(40, 94); c.line_to(30, 122); c.line_to(70, 96)
+    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_source_rgba(*hexc(OUTLINE)); c.set_line_width(8); c.stroke_preserve(); fill(c, '#ffffff')
+    rrect(c, 8, 8, 144, 88, 24); c.move_to(42, 92); c.line_to(32, 116); c.line_to(68, 94); c.close_path(); fill(c, '#ffffff')
+@sprite("Spinner", 128, 128, None)
+def _(c, w, h):
+    for i in range(12):
+        a = i*PI/6; c.move_to(64+30*math.cos(a), 64+30*math.sin(a)); c.line_to(64+52*math.cos(a), 64+52*math.sin(a))
+        c.set_source_rgba(1, 1, 1, 0.15+0.85*i/11); c.set_line_width(12); c.set_line_cap(cairo.LINE_CAP_ROUND); c.stroke()
+@sprite("Divider", 256, 12, (8, 0, 8, 0))
+def _(c, w, h): rrect(c, 0, 2, w, 8, 4); fill(c, (0, 0, 0, 0.18))
+
+# ---------- v1.1 additions: white icons ----------
+@icon("Leaderboard")
+def _(c, w, h):
+    for x, y in [(36, 30), (12, 50), (60, 62)]: rrect(c, x, y, 24, 84-y, 4); fill_w(c)
+    star_path(c, 48, 16, 11, 5); fill_w(c)
+@icon("Mail")
+def _(c, w, h):
+    rrect(c, 10, 22, 76, 54, 8); c.set_source_rgba(1, 1, 1, 1); c.set_line_width(9); c.stroke()
+    c.move_to(14, 28); c.line_to(48, 54); c.line_to(82, 28); stroke_w(c, 9)
+@icon("Bell")
+def _(c, w, h):
+    c.move_to(14, 70); c.curve_to(24, 62, 24, 52, 24, 42); c.curve_to(24, 22, 36, 14, 48, 14); c.curve_to(60, 14, 72, 22, 72, 42); c.curve_to(72, 52, 72, 62, 82, 70); c.close_path(); fill_w(c)
+    c.arc(48, 78, 9, 0, PI); fill_w(c); c.arc(48, 12, 6, 0, 2*PI); fill_w(c)
+@icon("Calendar")
+def _(c, w, h):
+    rrect(c, 12, 18, 72, 66, 8); c.set_source_rgba(1, 1, 1, 1); c.set_line_width(9); c.stroke()
+    c.rectangle(12, 18, 72, 20); fill_w(c); c.move_to(32, 10); c.line_to(32, 24); c.move_to(64, 10); c.line_to(64, 24); stroke_w(c, 8)
+    for x in (30, 48, 66):
+        for y in (52, 68): c.rectangle(x-5, y-5, 10, 10); fill_w(c)
+@icon("Clock")
+def _(c, w, h):
+    c.arc(48, 48, 34, 0, 2*PI); stroke_w(c, 10); c.move_to(48, 28); c.line_to(48, 50); c.line_to(62, 60); stroke_w(c, 9)
+@icon("Shield")
+def _(c, w, h):
+    c.move_to(48, 10); c.curve_to(62, 18, 74, 20, 82, 20); c.curve_to(82, 58, 70, 76, 48, 88); c.curve_to(26, 76, 14, 58, 14, 20); c.curve_to(22, 20, 34, 18, 48, 10); c.close_path(); fill_w(c)
+@icon("Hint")
+def _(c, w, h):
+    c.move_to(36, 66); c.curve_to(36, 54, 18, 48, 18, 34); c.curve_to(18, 16, 34, 6, 48, 6); c.curve_to(62, 6, 78, 16, 78, 34); c.curve_to(78, 48, 60, 54, 60, 66); c.close_path(); fill_w(c)
+    rrect(c, 34, 72, 28, 8, 3); fill_w(c); rrect(c, 38, 84, 20, 7, 3); fill_w(c)
+@icon("Search")
+def _(c, w, h): c.arc(40, 40, 24, 0, 2*PI); stroke_w(c, 11); c.move_to(58, 58); c.line_to(80, 80); stroke_w(c, 14)
+@icon("Edit")
+def _(c, w, h):
+    c.move_to(62, 14); c.line_to(82, 34); c.line_to(36, 80); c.line_to(12, 84); c.line_to(16, 60); c.close_path(); fill_w(c)
+@icon("Trash")
+def _(c, w, h):
+    c.move_to(14, 24); c.line_to(82, 24); stroke_w(c, 9); rrect(c, 36, 10, 24, 12, 4); fill_w(c)
+    c.move_to(22, 32); c.line_to(74, 32); c.line_to(68, 86); c.line_to(28, 86); c.close_path(); fill_w(c)
+@icon("Exit")
+def _(c, w, h):
+    c.move_to(46, 14); c.line_to(16, 14); c.line_to(16, 82); c.line_to(46, 82); stroke_w(c, 10)
+    c.move_to(36, 48); c.line_to(80, 48); stroke_w(c, 10); c.move_to(64, 30); c.line_to(82, 48); c.line_to(64, 66); stroke_w(c, 10)
+@icon("Video")
+def _(c, w, h):
+    rrect(c, 8, 24, 58, 48, 10); fill_w(c); c.move_to(70, 40); c.line_to(88, 28); c.line_to(88, 68); c.line_to(70, 56); c.close_path(); fill_w(c)
+@icon("Globe")
+def _(c, w, h):
+    c.arc(48, 48, 36, 0, 2*PI); stroke_w(c, 8)
+    c.save(); c.translate(48, 48); c.scale(0.45, 1); c.arc(0, 0, 36, 0, 2*PI); c.restore(); stroke_w(c, 7)
+    c.move_to(12, 48); c.line_to(84, 48); stroke_w(c, 7)
+@icon("Unlock")
+def _(c, w, h):
+    c.arc(30, 36, 16, PI, 2*PI); c.line_to(46, 44); stroke_w(c, 10)
+    rrect(c, 30, 44, 56, 40, 8); fill_w(c)
+@icon("ArrowUp")
+def _(c, w, h): c.move_to(18, 58); c.line_to(48, 28); c.line_to(78, 58); stroke_w(c, 14)
+@icon("ArrowDown")
+def _(c, w, h): c.move_to(18, 38); c.line_to(48, 68); c.line_to(78, 38); stroke_w(c, 14)
+@icon("Download")
+def _(c, w, h):
+    c.move_to(48, 10); c.line_to(48, 58); stroke_w(c, 11); c.move_to(28, 40); c.line_to(48, 60); c.line_to(68, 40); stroke_w(c, 11)
+    c.move_to(14, 66); c.line_to(14, 82); c.line_to(82, 82); c.line_to(82, 66); stroke_w(c, 10)
+@icon("Camera")
+def _(c, w, h):
+    rrect(c, 8, 26, 80, 56, 10); c.rectangle(32, 16, 32, 14); c.new_sub_path(); c.arc_negative(48, 54, 17, 2*PI, 0)
+    c.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); fill_w(c); c.set_fill_rule(cairo.FILL_RULE_WINDING); c.arc(48, 54, 9, 0, 2*PI); fill_w(c)
+@icon("Chat")
+def _(c, w, h):
+    rrect(c, 10, 14, 76, 54, 16); fill_w(c); c.move_to(24, 62); c.line_to(20, 86); c.line_to(46, 64); c.close_path(); fill_w(c)
+@icon("Flag")
+def _(c, w, h):
+    c.move_to(20, 10); c.line_to(20, 88); stroke_w(c, 9)
+    c.move_to(24, 14); c.curve_to(44, 4, 56, 26, 80, 16); c.line_to(80, 52); c.curve_to(56, 62, 44, 40, 24, 50); c.close_path(); fill_w(c)
+@icon("Coin")
+def _(c, w, h): c.arc(48, 48, 36, 0, 2*PI); stroke_w(c, 9); star_path(c, 48, 49, 17, 8); fill_w(c)
+
 # ---------- pack (MaxRects, best short side fit) ----------
 PAD = 4
 import rectpack
@@ -317,7 +534,7 @@ def pack(W, H):
     if len(rs) < len(SPRITES): return None
     # rectpack uses bottom-left origin; flip to top-left
     return {rid: (x+PAD, H-(y+h)+PAD) for _, x, y, w, h, rid in rs}
-W, H = 512, 512
+W, H = 2048, 1024
 while (rects := pack(W, H)) is None:
     if W == H: W *= 2
     else: H *= 2
