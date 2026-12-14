@@ -1,0 +1,28 @@
+{
+    "name": "Mishraz.GenericUIKit.Editor",
+    "rootNamespace": "GenericUIKit.EditorTools",
+    "references": [
+        "Unity.TextMeshPro",
+        "Unity.TextMeshPro.Editor",
+        "UnityEngine.UI",
+        "Unity.2D.Sprite.Editor",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "UIKIT_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,67 @@
+# Generic UI Kit
+
+A casual-game UI kit for Unity uGUI: one sprite sheet with 74 sprites (icons, coins, gems, buttons, bars, panels and overlay pieces), TextMeshPro fonts, ready-made prefabs and a demo scene.
+
+## Requirements
+
+- Unity 2022.3 LTS or Unity 6 (6000.0) and newer
+- **2D Sprite** package (`com.unity.2d.sprite`). The UPM package installs it for you; with the `.unitypackage`, install it from Window > Package Manager > Unity Registry first.
+- uGUI and TextMeshPro. They're built into Unity 6; on 2022.3 TextMeshPro is the `com.unity.textmeshpro` package, which the default templates already include.
+
+## Install
+
+- **Unity Asset Store:** add it to My Assets, then import it from Window > Package Manager > My Assets.
+- **Git (UPM):** Window > Package Manager > **+** > *Add package from git URL…* and enter `https://github.com/<your-account>/GenericUIKit.git?path=/Assets/Mishraz/GenericUIKit`. Setup copies the art into `Assets/GenericUIKit` and builds there, because installed packages are read-only.
+
+## Setup (one click)
+
+1. Install the kit (above).
+2. Run **Tools > Generic UI Kit > Run Setup**. Unity asks you to save your open scene first.
+3. Open `Scenes/UIKit_Demo`.
+
+The setup does four things:
+
+- Slices `Sprites/UIKit_Sheet.png` into named sprites, with 9-slice borders on buttons, panels, ribbons and bars. It uses the rects in `Data/UIKit_Sheet.json`.
+- Imports TMP Essential Resources if your project doesn't have them yet, then carries on automatically.
+- Creates the TextMeshPro SDF font assets `Fredoka-SemiBold SDF` and `Fredoka-Bold SDF`, plus a title material preset, `Fredoka-Bold SDF - Outline`, with an outline and drop shadow.
+- Builds every prefab under `Prefabs/` and creates the demo scene.
+
+Running it again is safe. Sprites keep their IDs, so existing references survive.
+
+## What's in the sheet
+
+| Group | Sprites |
+|---|---|
+| Buttons (9-slice) | `Button_{Green, Blue, Red, Yellow, Purple, Grey}` + `_Pressed` |
+| Round buttons | `RoundButton_{Green, Blue, Red, Yellow, Grey}` |
+| Panels & overlays | `Panel_Light`, `Panel_Dark`, `Panel_Inset`, `Ribbon_{Red, Blue, Green}`, `Vignette`, `White_Square`, `White_Rounded`, `Checkbox_Box` |
+| Bars | `Bar_Track`, `Bar_Fill_{Green, Red, Blue, Yellow, Purple}`, `Pill_Counter` |
+| Currency & items | `Coin_{Gold, Silver, Bronze}`, `Coin_Stack`, `Gem_{Blue, Green, Red, Purple}`, `Chest`, `Energy_Bolt` |
+| Status | `Heart_{Full, Half, Empty}`, `Star_{Full, Empty}` |
+| Icons (white, tint with Image.color) | Play, Pause, Close, Check, Plus, Minus, ArrowLeft, ArrowRight, Home, Settings, Lock, SoundOn, SoundOff, Music, Info, Question, Refresh, Trophy, Cart, User, Share, Star, Heart, Menu, Gift |
+
+The sheet is 2048×1024. For best batching, add it to a Sprite Atlas.
+
+## Prefabs
+
+| Prefab | Notes |
+|---|---|
+| `Buttons/Button_{Color}` | Sprite-swap button: normal, pressed and disabled (grey). Label is TMP. |
+| `Buttons/IconButton_{Color}` | Round button with a child `Icon` image. Swap the icon sprite. |
+| `Bars/ProgressBar`, `HealthBar`, `EnergyBar`, `XPBar` | A non-interactable **Slider** on the child `Bar`, so the 9-slice fill keeps its round ends. Set `slider.value` (0–1) from code and write the `Label` text yourself. |
+| `HUD/CoinCounter`, `GemCounter` | Icon, amount and a plus button. |
+| `HUD/HUD_TopBar` | Health bar, coins, gems and pause, anchored to the top and stretched across the screen. |
+| `Overlays/Overlay_Dialog` | Yes/no modal with a close button |
+| `Overlays/Overlay_Pause` | Resume / Settings / Quit |
+| `Overlays/Overlay_Victory` | Stars, reward, Home / Retry / Next |
+| `Overlays/Overlay_Loading` | Title and progress bar |
+
+Each overlay stretches to fill its parent canvas, and its `Dim` layer blocks clicks to the UI behind it. The prefabs have no scripts, so you wire `Button.onClick` and set texts and values from your own code.
+
+## Colours
+
+Ink/outline `#1F2330` · Green `#3FBF5F` · Blue `#3B86E8` · Red `#E5484D` · Yellow `#F5B424` · Purple `#8B5CF6` · Grey `#9AA1AD` · Panel light `#F4ECDC` / `#FFFAF0` · Panel dark `#343A4A` / `#262B38`. Text on yellow uses ink, never white.
+
+## Licence
+
+The art is original to this kit. Fredoka is © 2016 The Fredoka Project Authors and licensed under the SIL Open Font License 1.1 (`Fonts/OFL.txt`).

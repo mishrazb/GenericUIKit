@@ -1,0 +1,12 @@
+# Changelog
+
+## [1.0.2] - 2026-12-14
+- Setup compiles on every supported Editor: the sprite edit-capability API is looked up at run time.
+- Kit moved to Assets/Mishraz/GenericUIKit (Asset Store upload folder; also installable as a UPM package from git).
+
+## [1.0.1] - 2026-12-14
+- Supports Unity 2022.3 LTS: manifest `unity` set to 2022.3, uGUI dependency lowered to 1.0.0.
+- Sprite edit-capability check runs on Unity 6+ only (the API is not in older Editors).
+
+## [1.0.0] - 2026-12-14
+- First release: sprite sheet (74 sprites), Fredoka TMP fonts, setup tool, prefabs, demo scene.
