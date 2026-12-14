@@ -139,6 +139,7 @@ namespace GenericUIKit.EditorTools
 
             var ti = (TextureImporter)AssetImporter.GetAtPath(sheetPath);
             ti.textureType = TextureImporterType.Sprite;
+            ti.textureShape = TextureImporterShape.Texture2D; // a bare .meta can import as a cubemap
             ti.spriteImportMode = SpriteImportMode.Multiple;
             ti.alphaIsTransparency = true;
             ti.mipmapEnabled = false;
