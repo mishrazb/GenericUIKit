@@ -11,7 +11,7 @@ A casual-game UI kit for Unity uGUI: one sprite sheet with 74 sprites (icons, co
 ## Install
 
 - **Unity Asset Store:** add it to My Assets, then import it from Window > Package Manager > My Assets.
-- **Git (UPM):** Window > Package Manager > **+** > *Add package from git URL…* and enter `https://github.com/<your-account>/GenericUIKit.git?path=/Assets/Mishraz/GenericUIKit`. Setup copies the art into `Assets/GenericUIKit` and builds there, because installed packages are read-only.
+- **Git (UPM):** Window > Package Manager > **+** > *Add package from git URL…* and enter `https://github.com/mishrazb/GenericUIKit.git?path=/Assets/Mishraz/GenericUIKit`. Setup copies the art into `Assets/GenericUIKit` and builds there, because installed packages are read-only.
 
 ## Setup (one click)
 

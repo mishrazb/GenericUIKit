@@ -10,7 +10,7 @@ A free casual-game UI kit for Unity uGUI: a 74-sprite sheet (icons, coins, gems,
 **Package Manager (git URL)**, in Window > Package Manager > **+** > *Add package from git URL…*:
 
 ```
-https://github.com/<your-account>/GenericUIKit.git?path=/Assets/Mishraz/GenericUIKit
+https://github.com/mishrazb/GenericUIKit.git?path=/Assets/Mishraz/GenericUIKit
 ```
 
 Then run **Tools > Generic UI Kit > Run Setup**. It copies the art into `Assets/GenericUIKit`, slices the sheet, builds the TextMeshPro font assets and creates the prefabs and demo scene.
