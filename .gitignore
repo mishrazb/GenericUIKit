@@ -30,3 +30,4 @@ Thumbs.db
 *.apk
 *.aab
 /Exports/
+/Packages/com.unity.asset-store-tools/*
