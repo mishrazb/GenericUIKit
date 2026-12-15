@@ -8,6 +8,10 @@ A casual-game UI kit for Unity uGUI: one sprite sheet with 128 sprites (icons, c
 - **2D Sprite** package (`com.unity.2d.sprite`). The UPM package installs it for you; with the `.unitypackage`, install it from Window > Package Manager > Unity Registry first.
 - uGUI and TextMeshPro. They're built into Unity 6; on 2022.3 TextMeshPro is the `com.unity.textmeshpro` package, which the default templates already include.
 
+## Render pipelines
+
+Works the same in the **Built-in Render Pipeline, URP and HDRP**. The kit is uGUI only: sprites use Unity's default UI material, the one material (`Fonts/Fredoka-Bold SDF - Outline.mat`) uses TextMeshPro's own `TextMeshPro/Mobile/Distance Field` family shader, and there are no custom shaders, Standard-shader materials or pipeline-specific scripts. The demo canvas is Screen Space - Overlay, so no camera or lighting setup is needed.
+
 ## Install
 
 - **Unity Asset Store:** add it to My Assets, then import it from Window > Package Manager > My Assets.
@@ -79,6 +83,16 @@ void OnRespawn()   => health.SetPoints(100f, instant: true);
 // or through the click handler's static helper
 UiClickHanlder.ChangePoints(health, +10f, onComplete: () => Debug.Log("done"));
 ```
+
+### Changing the colour theme (PSD)
+
+`Source/GenericUIKit_Sprites.psd` is built for re-theming. Each coloured family (Buttons, Round Buttons, Ribbons, Bar fills, Gems, Potions, Coins, Medals) has one sub-group per colour with two layers: a greyscale *shape and shading* layer and a **TINT ... (change me)** layer (Color blend mode, clipped to the shape).
+
+1. Double-click the thumbnail of a TINT layer and pick a new colour (or select the sub-group and press Ctrl+U for a hue shift).
+2. Export the whole 2048x1024 canvas as `UIKit_Sheet.png`.
+3. Overwrite `Sprites/UIKit_Sheet.png` in Unity. Sprite names and slicing stay the same, so every prefab keeps working (run **Tools > Generic UI Kit > Run Setup** if you also changed sprite sizes).
+
+Icons and other single-colour art stay as normal named layers.
 
 ### Showing and closing overlays
 
