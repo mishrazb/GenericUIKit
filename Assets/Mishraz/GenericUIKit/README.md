@@ -59,6 +59,27 @@ The sheet is 2048×1024. For best batching, add it to a Sprite Atlas.
 
 Each overlay stretches to fill its parent canvas, and its `Dim` layer blocks clicks to the UI behind it. The prefabs have no scripts, so you wire `Button.onClick` and set texts and values from your own code.
 
+## Scripts
+
+| Script | Use |
+|---|---|
+| `PointsHandler` | Add to a bar (or any text). Lerps a Slider, a width and/or a number label. Untick **Has Max** for plain counters (coins, score). |
+| `UiClickHanlder` | One object that wires buttons without Inspector `OnClick`: **Points Handler** entries (button, handler, amount) and **Overlays** (open button, overlay, close button, animation). |
+
+Calling it from your own game code, with an optional callback when the animation ends:
+
+```csharp
+[SerializeField] PointsHandler health;   // e.g. the HealthBar
+[SerializeField] PointsHandler coins;    // a text-only counter
+
+void OnEnemyHit()  => health.RemovePoints(15f, () => Debug.Log("Health animation done"));
+void OnPickup()    => coins.AddPoints(50f);
+void OnRespawn()   => health.SetPoints(100f, instant: true);
+
+// or through the click handler's static helper
+UiClickHanlder.ChangePoints(health, +10f, onComplete: () => Debug.Log("done"));
+```
+
 ## Colours
 
 Ink/outline `#1F2330` · Green `#3FBF5F` · Blue `#3B86E8` · Red `#E5484D` · Yellow `#F5B424` · Purple `#8B5CF6` · Grey `#9AA1AD` · Panel light `#F4ECDC` / `#FFFAF0` · Panel dark `#343A4A` / `#262B38`. Text on yellow uses ink, never white.
