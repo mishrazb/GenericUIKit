@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-15
+- New `PointsHandler`: lerps a bar (Slider or width) and/or a number label when points are added or removed; `Has Max` off for plain counters (coins, score); code API with completion callbacks.
+- New `UiClickHanlder`: wires buttons to PointsHandlers (Points Handler list) and to overlays (Overlays list) without Inspector OnClick.
+- Overlay open/close animations: Fade, FadeScale and slide in from / out to Left, Right, Top, Bottom, with separate duration and ease curves per direction.
+- README documents the scripts and code helpers (`OpenOverlay`, `CloseOverlay`, `ToggleOverlay`, `ChangePoints`).
+
 ## [1.1.1] - 2026-12-14
 - Fixed Run Setup slicing 0 sprites and building blank prefabs when the sprite sheet was imported as a cubemap.
 - Prefabs, demo scene and TextMesh Pro font assets are now included.

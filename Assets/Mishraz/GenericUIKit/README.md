@@ -64,7 +64,7 @@ Each overlay stretches to fill its parent canvas, and its `Dim` layer blocks cli
 | Script | Use |
 |---|---|
 | `PointsHandler` | Add to a bar (or any text). Lerps a Slider, a width and/or a number label. Untick **Has Max** for plain counters (coins, score). |
-| `UiClickHanlder` | One object that wires buttons without Inspector `OnClick`: **Points Handler** entries (button, handler, amount) and **Overlays** (open button, overlay, close button, animation). |
+| `UiClickHanlder` | One object that wires buttons without Inspector `OnClick`: **Points Handler** entries (button, handler, amount) and **Overlays** (open button, overlay, close button, open/close animation, duration and ease). |
 
 Calling it from your own game code, with an optional callback when the animation ends:
 
@@ -79,6 +79,39 @@ void OnRespawn()   => health.SetPoints(100f, instant: true);
 // or through the click handler's static helper
 UiClickHanlder.ChangePoints(health, +10f, onComplete: () => Debug.Log("done"));
 ```
+
+### Showing and closing overlays
+
+Add each overlay to the **Overlays** list on `UiClickHanlder`. An entry has an **Open Button**, the **Overlay** root, a **Close Button** inside it, and separate open and close settings:
+
+| Setting | Options |
+|---|---|
+| Open Animation | `Fade`, `FadeScale`, `SlideInFromLeft`, `SlideInFromRight`, `SlideInFromTop`, `SlideInFromBottom` |
+| Close Animation | `Fade`, `FadeScale`, `SlideOutToLeft`, `SlideOutToRight`, `SlideOutToTop`, `SlideOutToBottom` |
+| Duration / Ease | Per direction. Ease is an `AnimationCurve` (defaults: out-back to open, in-cubic to close). |
+
+The buttons are wired for you. To drive overlays from your own code, call the helper functions on the `UiClickHanlder` (all accept an optional callback that runs when the animation has finished, and the overlay must be in the Overlays list):
+
+```csharp
+[SerializeField] UiClickHanlder ui;
+[SerializeField] GameObject pauseOverlay, victoryOverlay;
+
+void OnPausePressed() => ui.OpenOverlay(pauseOverlay);
+void OnResume()       => ui.CloseOverlay(pauseOverlay);
+void OnTogglePause()  => ui.ToggleOverlay(pauseOverlay);
+
+void OnLevelComplete()
+{
+    // show the victory screen, then load the next level once it has finished closing
+    ui.OpenOverlay(victoryOverlay);
+    nextButton.onClick.AddListener(() => ui.CloseOverlay(victoryOverlay, LoadNextLevel));
+}
+
+void OnSceneChange() => ui.CloseAllOverlays();
+```
+
+The same methods can be used from a normal Button `OnClick()` in the Inspector (pick the `UiClickHanlder` object, then `OpenOverlay` / `CloseOverlay` / `ToggleOverlay` and drag the overlay into the argument).
+Custom curves: `ui` entries accept any curve, or build one in code from `UiClickHanlder.UiEase` (`OutBack`, `InBack`, `OutCubic`, `InCubic`, `InOut`).
 
 ## Colours
 

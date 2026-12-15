@@ -110,6 +110,7 @@ namespace GenericUIKit
             public Pose current;
             public bool open;
             public Coroutine routine;
+            public readonly List<Action> callbacks = new List<Action>();
         }
 
         readonly Dictionary<GameObject, OverlayState> _states = new Dictionary<GameObject, OverlayState>();
@@ -171,16 +172,22 @@ namespace GenericUIKit
         // ------------------------------------------------------- public overlay API
 
         /// <summary>Animate the overlay in. Safe to wire from a normal Button OnClick().</summary>
-        public void OpenOverlay(GameObject overlay) => Animate(overlay, true);
+        public void OpenOverlay(GameObject overlay) => Animate(overlay, true, null);
+
+        /// <summary>Code API: same as OpenOverlay, with a callback when the animation has finished.</summary>
+        public void OpenOverlay(GameObject overlay, Action onComplete) => Animate(overlay, true, onComplete);
 
         /// <summary>Reverse-animate the overlay out, then deactivate it.</summary>
-        public void CloseOverlay(GameObject overlay) => Animate(overlay, false);
+        public void CloseOverlay(GameObject overlay) => Animate(overlay, false, null);
+
+        /// <summary>Code API: same as CloseOverlay, with a callback when the overlay is fully hidden.</summary>
+        public void CloseOverlay(GameObject overlay, Action onComplete) => Animate(overlay, false, onComplete);
 
         public void ToggleOverlay(GameObject overlay)
         {
             var state = FindState(overlay);
             if (state == null) return;
-            Animate(overlay, !state.open);
+            Animate(overlay, !state.open, null);
         }
 
         /// <summary>Closes every overlay that is open.</summary>
@@ -197,7 +204,7 @@ namespace GenericUIKit
 
         // ------------------------------------------------------------ animation
 
-        void Animate(GameObject overlay, bool open)
+        void Animate(GameObject overlay, bool open, Action onComplete)
         {
             var s = FindState(overlay);
             if (s == null)
@@ -205,7 +212,8 @@ namespace GenericUIKit
                 Debug.LogWarning("UiClickHanlder: overlay is not in the Overlays list.", overlay);
                 return;
             }
-            if (!open && !overlay.activeSelf) return;      // already hidden
+            if (onComplete != null) s.callbacks.Add(onComplete);
+            if (!open && !overlay.activeSelf) { FireCallbacks(s); return; }   // already hidden
             if (s.routine != null) StopCoroutine(s.routine);
 
             Pose from;
@@ -241,6 +249,15 @@ namespace GenericUIKit
             ApplyPose(s, to);
             if (closing) s.entry.overlay.SetActive(false);
             s.routine = null;
+            FireCallbacks(s);
+        }
+
+        static void FireCallbacks(OverlayState s)
+        {
+            if (s.callbacks.Count == 0) return;
+            var pending = s.callbacks.ToArray();
+            s.callbacks.Clear();
+            foreach (var cb in pending) cb();
         }
 
         void ApplyInstant(OverlayState s, bool open)
