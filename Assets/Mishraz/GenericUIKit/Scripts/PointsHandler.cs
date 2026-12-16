@@ -41,6 +41,15 @@ namespace GenericUIKit
         [SerializeField] float duration = 0.5f;
         [SerializeField] AnimationCurve ease = AnimationCurve.EaseInOut(0, 0, 1, 1);
 
+        [Header("Play On Enable (loading bars)")]
+        [Tooltip("When this object becomes active (e.g. its overlay opens) the bar restarts at Min and fills to Max by itself.")]
+        [SerializeField] bool playOnEnable = false;
+        [Tooltip("Seconds to wait before filling, so the bar starts after the overlay's open animation.")]
+        [SerializeField, Min(0f)] float playDelay = 0.3f;
+        [Tooltip("Seconds the fill takes from Min to Max.")]
+        [SerializeField, Min(0.05f)] float playDuration = 2.5f;
+        [SerializeField] AnimationCurve playEase = AnimationCurve.EaseInOut(0, 0, 1, 1);
+
         [Header("Events")]
         public UnityEvent<float> onValueChanged;
         public UnityEvent onFull;
@@ -71,13 +80,46 @@ namespace GenericUIKit
             var root = target != null ? target : gameObject;
             if (targetSlider == null && targetRect == null) targetSlider = root.GetComponentInChildren<Slider>(true);
             // Only auto-find the label on the target, never on a button's own text.
-            if (label == null && target != null) label = target.GetComponentInChildren<TMP_Text>(true);
+            if (label == null && (target != null || GetComponent<Selectable>() == null)) label = root.GetComponentInChildren<TMP_Text>(true);
             // Never write the value into a button's text (stale references from older versions).
             if (label != null && label.GetComponentInParent<Button>() != null) label = null;
             if (targetSlider == null && targetRect == null && label == null)
                 Debug.LogWarning("PointsHandler: nothing to animate. Assign 'target' (a bar or a text object) or a Label.", this);
             if (targetRect != null) _fullWidth = targetRect.sizeDelta.x;
             SetPoints(startValue, true);
+        }
+
+        void OnEnable()
+        {
+            if (playOnEnable && hasMax && Application.isPlaying) Play();
+        }
+
+        /// <summary>Restarts at Min and fills to Max over Play Duration (also callable from a UnityEvent).</summary>
+        public void Play()
+        {
+            if (!isActiveAndEnabled || !hasMax) return;
+            if (_routine != null) { StopCoroutine(_routine); _routine = null; }
+            _routine = StartCoroutine(PlayRoutine());
+        }
+
+        IEnumerator PlayRoutine()
+        {
+            _target = minValue;
+            Apply(minValue);
+            if (playDelay > 0f) yield return new WaitForSecondsRealtime(playDelay);
+            _target = maxValue;
+            float t = 0f;
+            while (t < 1f)
+            {
+                t += Time.unscaledDeltaTime / Mathf.Max(0.05f, playDuration);
+                Apply(Mathf.Lerp(minValue, maxValue, playEase.Evaluate(Mathf.Clamp01(t))));
+                yield return null;
+            }
+            Apply(maxValue);
+            _routine = null;
+            onValueChanged?.Invoke(_target);
+            onFull?.Invoke();
+            FireCallbacks();
         }
 
         // Inspector / UnityEvent friendly (one float argument).

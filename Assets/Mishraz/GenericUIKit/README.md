@@ -67,7 +67,8 @@ Each overlay stretches to fill its parent canvas, and its `Dim` layer blocks cli
 
 | Script | Use |
 |---|---|
-| `PointsHandler` | Add to a bar (or any text). Lerps a Slider, a width and/or a number label. Untick **Has Max** for plain counters (coins, score). |
+| `PointsHandler` | Add to a bar (or any text). Lerps a Slider, a width and/or a number label. Untick **Has Max** for plain counters (coins, score). Tick **Play On Enable** for loading bars: the bar restarts at 0 and fills to Max by itself each time its object becomes active (e.g. when `Overlay_Loading` opens). |
+| `UiSliderLabel` | Add to any Slider (legacy Text or TextMeshPro label as a child). Shows the value as text such as `65%`; change the **Format** to `HP {0}` for a plain number. |
 | `UiClickHanlder` | One object that wires buttons without Inspector `OnClick`: **Points Handler** entries (button, handler, amount) and **Overlays** (open button, overlay, close button, open/close animation, duration and ease). |
 
 Calling it from your own game code, with an optional callback when the animation ends:
