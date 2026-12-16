@@ -6,7 +6,7 @@
 - Editor setup tool no longer keeps mutable static fields.
 - Source PSD is now themeable: one tint layer per colour (Color blend, clipped).
 - README: render pipeline support and theming notes.
-- New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control below is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out).
+- New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control on every Canvas is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out; `UiThemeStyler` for a per-container theme).
 - `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, `LoadScene` / Scene Buttons list, null-argument fix in `UiTextOutline`.
 - New `Overlay_ScrollView` prefab with a working vertical scroll view.
 

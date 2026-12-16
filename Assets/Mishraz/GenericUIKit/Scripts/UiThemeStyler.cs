@@ -6,39 +6,58 @@ using UnityEngine.UI;
 namespace GenericUIKit
 {
     /// <summary>
-    /// Style-sheet applier. Put it on a container (for example the object holding your legacy Unity UI):
-    /// every standard control below it is skinned from the <see cref="UiTheme"/> automatically, both in the
-    /// Editor and at runtime, including controls you add later. Nothing needs to be set up per element.
-    /// Elements that already use the kit's own sprites (the kit prefabs) are left alone, and so is anything
-    /// under a <see cref="UiThemeIgnore"/>.
+    /// Style-sheet applier. With the default theme's "Auto Style Canvases" on (the default), every standard
+    /// Unity control on every Canvas is skinned automatically, in the Editor and at runtime; no setup needed.
+    /// Add this component to a container only to use a different theme for that part of the UI.
+    /// Elements that already use the kit's own sprites are left alone, and so is anything under a
+    /// <see cref="UiThemeIgnore"/>. Styling is idempotent: once an element is styled, your own tweaks stay.
     /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [AddComponentMenu("Mishraz/Generic UI Kit/Ui Theme Styler")]
     public class UiThemeStyler : MonoBehaviour
     {
-        [Tooltip("The style sheet to apply. Assigned automatically when the component is added.")]
+        [Tooltip("The style sheet to apply. Empty uses the default theme.")]
         public UiTheme theme;
-        [Tooltip("Re-style whenever children are added or the theme changes. Untick to hand-tweak elements afterwards.")]
+        [Tooltip("Re-style whenever children are added or the theme changes.")]
         public bool autoApply = true;
         [Tooltip("Also restyle elements that already use the kit's sprites.")]
         public bool restyleKitElements = false;
 
+        // ---- automatic styling ----------------------------------------------------------------------
+
+        /// <summary>Styles everything under <paramref name="root"/> with the theme (default theme if null).</summary>
+        public static void ApplyTo(Transform root, UiTheme theme = null, bool restyleKit = false)
+        {
+            theme = theme != null ? theme : UiTheme.Default;
+            if (root == null || theme == null) return;
+            new Worker(theme, restyleKit, root).Run();
+        }
+
+        /// <summary>Styles every root Canvas in the loaded scenes if the default theme has Auto Style Canvases on.</summary>
+        public static void StyleAllCanvases()
+        {
+            var t = UiTheme.Default;
+            if (t == null || !t.autoStyleCanvases) return;
+            foreach (var c in FindObjectsOfType<Canvas>(true))
+                if (c.isRootCanvas && c.GetComponentInParent<UiThemeStyler>(true) == null) ApplyTo(c.transform, t);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void HookSceneLoads()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, __) => StyleAllCanvases();
+            StyleAllCanvases();
+        }
+
+        // ---- component ------------------------------------------------------------------------------
+
         bool _applying;
-        Sprite _kitSprite;   // any kit sprite, used to recognise kit-styled elements by their texture
 
         void OnEnable() { RequestApply(); }
         void OnTransformChildrenChanged() { if (autoApply) RequestApply(); }
 
 #if UNITY_EDITOR
-        void Reset()
-        {
-            foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:UiTheme"))
-            {
-                theme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiTheme>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
-                if (theme != null && theme.name.Contains("Default")) break;
-            }
-        }
         void OnValidate() { if (autoApply) RequestApply(); }
 #endif
 
@@ -59,176 +78,188 @@ namespace GenericUIKit
         [ContextMenu("Apply Theme Now")]
         public void Apply()
         {
-            if (theme == null || _applying) return;
+            if (_applying) return;
             _applying = true;
-            try
-            {
-                _kitSprite = theme.button != null ? theme.button : theme.panel;
-                var done = new HashSet<Graphic>();
-
-                foreach (var s in GetComponentsInChildren<Selectable>(true))
-                {
-                    if (Skip(s.transform)) continue;
-                    var dd = s as Dropdown;
-                    bool tmpDd = s is TMP_Dropdown;
-                    if (dd != null || tmpDd) StyleDropdown(s, done);
-                    else if (s is Slider sl) StyleSlider(sl, done);
-                    else if (s is Scrollbar sb) StyleScrollbar(sb, done);
-                    else if (s is Toggle t) { if (!InsideDropdown(t.transform)) StyleToggle(t, done); }
-                    else if (s is InputField || s is TMP_InputField) StyleInput(s, done);
-                    else if (s is Button b) StyleButton(b, done);
-                }
-
-                foreach (var sr in GetComponentsInChildren<ScrollRect>(true))
-                {
-                    if (Skip(sr.transform) || InsideDropdown(sr.transform)) continue;
-                    var img = sr.GetComponent<Image>();
-                    if (img != null) SetImage(img, theme.panelInset != null ? theme.panelInset : theme.panel, theme.panelColor, done);
-                }
-
-                foreach (var t in GetComponentsInChildren<Text>(true)) if (!Skip(t.transform)) StyleText(t);
-                foreach (var t in GetComponentsInChildren<TMP_Text>(true)) if (!Skip(t.transform)) StyleTmp(t);
-            }
+            try { ApplyTo(transform, theme, restyleKitElements); }
             finally { _applying = false; }
         }
 
-        // ---- controls -------------------------------------------------------------------------------
+        // ---- worker ---------------------------------------------------------------------------------
 
-        void StyleButton(Selectable b, HashSet<Graphic> done)
+        sealed class Worker
         {
-            var img = b.targetGraphic as Image;
-            if (img == null || theme.button == null) return;
-            if (IsKitStyled(img)) return;
-            SetImage(img, theme.button, theme.buttonColor, done);
-            b.transition = Selectable.Transition.SpriteSwap;
-            b.spriteState = new SpriteState
-            {
-                highlightedSprite = theme.button,
-                selectedSprite = theme.button,
-                pressedSprite = theme.buttonPressed != null ? theme.buttonPressed : theme.button,
-                disabledSprite = theme.buttonDisabled != null ? theme.buttonDisabled : theme.button
-            };
-            Dirty(b);
-        }
+            readonly UiTheme theme;
+            readonly bool restyleKit;
+            readonly Transform root;
+            readonly Sprite kitSprite;
 
-        void StyleSlider(Slider s, HashSet<Graphic> done)
-        {
-            var bg = s.transform.Find("Background");
-            if (bg != null) SetImage(bg.GetComponent<Image>(), theme.sliderTrack, Color.white, done);
-            if (s.fillRect != null) SetImage(s.fillRect.GetComponent<Image>(), theme.sliderFill, Color.white, done);
-            if (s.handleRect != null)
+            public Worker(UiTheme theme, bool restyleKit, Transform root)
             {
-                var h = s.handleRect.GetComponent<Image>();
-                if (SetImage(h, theme.sliderHandle, Color.white, done)) { h.type = Image.Type.Simple; h.preserveAspect = true; }
+                this.theme = theme; this.restyleKit = restyleKit; this.root = root;
+                kitSprite = theme.button != null ? theme.button : theme.panel;
             }
-        }
 
-        void StyleScrollbar(Scrollbar s, HashSet<Graphic> done)
-        {
-            SetImage(s.GetComponent<Image>(), theme.scrollbarTrack, Color.white, done);
-            if (s.handleRect != null) SetImage(s.handleRect.GetComponent<Image>(), theme.scrollbarHandle, theme.scrollbarHandleColor, done);
-        }
+            T[] All<T>() where T : Component => root.GetComponentsInChildren<T>(true);
 
-        void StyleToggle(Toggle t, HashSet<Graphic> done)
-        {
-            SetImage(t.targetGraphic as Image, theme.toggleBox, Color.white, done);
-            if (SetImage(t.graphic as Image, theme.toggleCheck, Color.white, done)) ((Image)t.graphic).type = Image.Type.Simple;
-        }
-
-        void StyleInput(Selectable s, HashSet<Graphic> done)
-        {
-            SetImage(s.targetGraphic as Image, theme.inputField, Color.white, done);
-        }
-
-        void StyleDropdown(Selectable dd, HashSet<Graphic> done)
-        {
-            var img = dd.targetGraphic as Image;
-            if (img != null && theme.button != null && !IsKitStyled(img))
+            public void Run()
             {
-                SetImage(img, theme.button, theme.buttonColor, done);
-                dd.transition = Selectable.Transition.SpriteSwap;
-                dd.spriteState = new SpriteState
+                foreach (var s in All<Selectable>())
                 {
-                    highlightedSprite = theme.button, selectedSprite = theme.button,
+                    if (Skip(s.transform)) continue;
+                    if (s is Dropdown || s is TMP_Dropdown) StyleDropdown(s);
+                    else if (s is Slider sl) StyleSlider(sl);
+                    else if (s is Scrollbar sb) StyleScrollbar(sb);
+                    else if (s is Toggle t) { if (!InsideDropdown(t.transform)) StyleToggle(t); }
+                    else if (s is InputField || s is TMP_InputField) SetImage(s.targetGraphic as Image, theme.inputField, Color.white);
+                    else if (s is Button) StyleButton(s);
+                }
+                foreach (var sr in All<ScrollRect>())
+                {
+                    if (Skip(sr.transform) || InsideDropdown(sr.transform)) continue;
+                    SetImage(sr.GetComponent<Image>(), theme.panelInset != null ? theme.panelInset : theme.panel, theme.panelColor);
+                }
+                foreach (var t in All<Text>()) if (!Skip(t.transform)) StyleText(t);
+                foreach (var t in All<TMP_Text>()) if (!Skip(t.transform)) StyleTmp(t);
+            }
+
+            // ---- controls ----
+
+            void StyleButton(Selectable b)
+            {
+                var img = b.targetGraphic as Image;
+                if (img == null || theme.button == null || IsStyled(img, theme.button)) return;
+                SetImage(img, theme.button, theme.buttonColor);
+                SpriteSwap(b);
+            }
+
+            void SpriteSwap(Selectable b)
+            {
+                b.transition = Selectable.Transition.SpriteSwap;
+                b.spriteState = new SpriteState
+                {
+                    highlightedSprite = theme.button,
+                    selectedSprite = theme.button,
                     pressedSprite = theme.buttonPressed != null ? theme.buttonPressed : theme.button,
                     disabledSprite = theme.buttonDisabled != null ? theme.buttonDisabled : theme.button
                 };
-                Dirty(dd);
+                Dirty(b);
             }
-            var arrow = dd.transform.Find("Arrow");
-            if (arrow != null && SetImage(arrow.GetComponent<Image>(), theme.dropdownArrow, Color.white, done))
-            { var a = arrow.GetComponent<Image>(); a.type = Image.Type.Simple; a.preserveAspect = true; }
 
-            var template = dd.transform.Find("Template");
-            if (template == null) return;
-            SetImage(template.GetComponent<Image>(), theme.panel, theme.panelColor, done);
-            var item = template.GetComponentInChildren<Toggle>(true);
-            if (item == null) return;
-            SetImage(item.targetGraphic as Image, theme.dropdownItem != null ? theme.dropdownItem : theme.button, Color.white, done);
-            if (SetImage(item.graphic as Image, theme.dropdownCheck, Color.white, done)) ((Image)item.graphic).type = Image.Type.Simple;
-        }
-
-        // ---- text -----------------------------------------------------------------------------------
-
-        void StyleText(Text t)
-        {
-            if (theme.legacyFont != null) t.font = theme.legacyFont;
-            bool input = t.GetComponentInParent<InputField>(true) != null;
-            t.color = input ? theme.inputTextColor : theme.textColor;
-            if (theme.legacyFontSize > 0 && !input) t.fontSize = theme.legacyFontSize;
-            var o = t.GetComponent<Outline>();
-            if (theme.legacyOutline != Vector2.zero && !input)
+            void StyleSlider(Slider s)
             {
-                if (o == null) o = t.gameObject.AddComponent<Outline>();
-                o.effectColor = theme.outlineColor;
-                o.effectDistance = theme.legacyOutline;
+                var bg = s.transform.Find("Background");
+                if (bg != null) SetImage(bg.GetComponent<Image>(), theme.sliderTrack, Color.white);
+                if (s.fillRect != null) SetImage(s.fillRect.GetComponent<Image>(), theme.sliderFill, Color.white);
+                if (s.handleRect != null)
+                {
+                    var h = s.handleRect.GetComponent<Image>();
+                    if (SetImage(h, theme.sliderHandle, Color.white)) { h.type = Image.Type.Simple; h.preserveAspect = true; }
+                }
             }
-            else if (o != null) o.enabled = false;
-            Dirty(t);
-        }
 
-        void StyleTmp(TMP_Text t)
-        {
-            // Only labels still on TMP's default font: the kit's own labels already carry their style.
-            if (theme.tmpFont == null || t.font != TMP_Settings.defaultFontAsset) return;
-            t.font = theme.tmpFont;
-            if (t.GetComponentInParent<TMP_InputField>(true) != null) { t.color = theme.inputTextColor; return; }
-            t.color = theme.textColor;
-            var o = t.GetComponent<UiTextOutline>();
-            if (o == null) o = t.gameObject.AddComponent<UiTextOutline>();
-            o.width = theme.tmpOutlineWidth;
-            o.color = theme.outlineColor;
-            o.Apply();
-            Dirty(t);
-        }
+            void StyleScrollbar(Scrollbar s)
+            {
+                SetImage(s.GetComponent<Image>(), theme.scrollbarTrack, Color.white);
+                if (s.handleRect != null) SetImage(s.handleRect.GetComponent<Image>(), theme.scrollbarHandle, theme.scrollbarHandleColor);
+            }
 
-        // ---- helpers --------------------------------------------------------------------------------
+            void StyleToggle(Toggle t)
+            {
+                SetImage(t.targetGraphic as Image, theme.toggleBox, Color.white);
+                var check = t.graphic as Image;
+                if (SetImage(check, theme.toggleCheck, Color.white)) check.type = Image.Type.Simple;
+            }
 
-        bool SetImage(Image img, Sprite sprite, Color color, HashSet<Graphic> done)
-        {
-            if (img == null || sprite == null || !done.Add(img)) return false;
-            img.sprite = sprite;
-            img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
-            img.color = color;
-            Dirty(img);
-            return true;
-        }
+            void StyleDropdown(Selectable dd)
+            {
+                var img = dd.targetGraphic as Image;
+                if (img != null && theme.button != null && !IsStyled(img, theme.button))
+                {
+                    SetImage(img, theme.button, theme.buttonColor);
+                    SpriteSwap(dd);
+                }
+                var arrow = dd.transform.Find("Arrow");
+                if (arrow != null)
+                {
+                    var a = arrow.GetComponent<Image>();
+                    if (SetImage(a, theme.dropdownArrow, Color.white)) { a.type = Image.Type.Simple; a.preserveAspect = true; }
+                }
+                var template = dd.transform.Find("Template");
+                if (template == null) return;
+                SetImage(template.GetComponent<Image>(), theme.panel, theme.panelColor);
+                var item = template.GetComponentInChildren<Toggle>(true);
+                if (item == null) return;
+                SetImage(item.targetGraphic as Image, theme.dropdownItem != null ? theme.dropdownItem : theme.button, Color.white);
+                var chk = item.graphic as Image;
+                if (SetImage(chk, theme.dropdownCheck, Color.white)) chk.type = Image.Type.Simple;
+            }
 
-        bool IsKitStyled(Image img)
-        {
-            if (restyleKitElements || img.sprite == null || _kitSprite == null) return false;
-            return img.sprite.texture == _kitSprite.texture;
-        }
+            // ---- text ----
 
-        bool Skip(Transform t) => t.GetComponentInParent<UiThemeIgnore>(true) != null;
-        static bool InsideDropdown(Transform t) =>
-            t.parent != null && (t.GetComponentInParent<Dropdown>(true) != null || t.GetComponentInParent<TMP_Dropdown>(true) != null);
+            void StyleText(Text t)
+            {
+                bool input = t.GetComponentInParent<InputField>(true) != null;
+                if (theme.legacyFont == null || t.font == theme.legacyFont) return;   // already styled
+                t.font = theme.legacyFont;
+                t.color = input ? theme.inputTextColor : theme.textColor;
+                if (theme.legacyFontSize > 0 && !input) t.fontSize = theme.legacyFontSize;
+                var o = t.GetComponent<Outline>();
+                if (theme.legacyOutline != Vector2.zero && !input)
+                {
+                    if (o == null) o = t.gameObject.AddComponent<Outline>();
+                    o.effectColor = theme.outlineColor;
+                    o.effectDistance = theme.legacyOutline;
+                }
+                else if (o != null) o.enabled = false;
+                Dirty(t);
+            }
 
-        static void Dirty(Object o)
-        {
+            void StyleTmp(TMP_Text t)
+            {
+                // Only labels still on TMP's default font: the kit's own labels already carry their style.
+                if (theme.tmpFont == null || t.font != TMP_Settings.defaultFontAsset) return;
+                t.font = theme.tmpFont;
+                if (t.GetComponentInParent<TMP_InputField>(true) != null) { t.color = theme.inputTextColor; Dirty(t); return; }
+                t.color = theme.textColor;
+                var o = t.GetComponent<UiTextOutline>();
+                if (o == null) o = t.gameObject.AddComponent<UiTextOutline>();
+                o.width = theme.tmpOutlineWidth;
+                o.color = theme.outlineColor;
+                o.Apply();
+                Dirty(t);
+            }
+
+            // ---- helpers ----
+
+            // Returns true only when it actually changed the image, so a styled element is never touched twice.
+            bool SetImage(Image img, Sprite sprite, Color color)
+            {
+                if (img == null || sprite == null || img.sprite == sprite) return false;
+                if (!restyleKit && img.sprite != null && kitSprite != null && img.sprite.texture == kitSprite.texture) return false;   // kit art stays
+                img.sprite = sprite;
+                img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+                img.color = color;
+                Dirty(img);
+                return true;
+            }
+
+            bool IsStyled(Image img, Sprite target)
+            {
+                if (img.sprite == target) return true;
+                if (restyleKit || img.sprite == null || kitSprite == null) return false;
+                return img.sprite.texture == kitSprite.texture;   // a kit sprite (maybe another colour): keep it
+            }
+
+            static bool Skip(Transform t) => t.GetComponentInParent<UiThemeIgnore>(true) != null;
+            static bool InsideDropdown(Transform t) =>
+                t.parent != null && (t.parent.GetComponentInParent<Dropdown>(true) != null || t.parent.GetComponentInParent<TMP_Dropdown>(true) != null);
+
+            static void Dirty(Object o)
+            {
 #if UNITY_EDITOR
-            if (!Application.isPlaying) UnityEditor.EditorUtility.SetDirty(o);
+                if (!Application.isPlaying) UnityEditor.EditorUtility.SetDirty(o);
 #endif
+            }
         }
     }
 }

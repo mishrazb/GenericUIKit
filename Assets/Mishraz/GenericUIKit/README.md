@@ -154,16 +154,16 @@ Add an entry to **Scene Buttons** on `UiClickHanlder` (button + scene name), for
 
 ### Styling standard Unity controls (Ui Theme)
 
-The kit ships a style sheet, `Themes/UIKit_DefaultTheme`, and a component that applies it.
+Standard Unity controls (Button, Slider, Toggle, Dropdown, Scrollbar, Input Field, Scroll View, Text) are skinned **automatically** with the kit sprites, the Fredoka font and the dark outline. There is nothing to set up: it runs on every Canvas, in the Editor and at runtime, and covers controls you add later. Sizes and positions are never changed, and kit prefabs are left alone.
 
-1. Select the container that holds your standard Unity UI (Button, Slider, Toggle, Dropdown, Scrollbar, Input Field, Text).
-2. Add Component > **Mishraz > Generic UI Kit > Ui Theme Styler**. The default theme is assigned for you.
+The style sheet is `Themes/Resources/UIKit_DefaultTheme`. Edit it to change any sprite, colour or font.
 
-Every control below that object now uses the kit sprites, the Fredoka font and the dark outline, in the Editor and at runtime. Controls you add later are styled too. Sizes and positions are never changed.
+- Turn the automatic styling off: untick **Auto Style Canvases** on the theme.
+- Use a different theme for one part of the UI: Create > Mishraz > Generic UI Kit > UI Theme, then add **Ui Theme Styler** to a container and assign it.
+- Leave something out: add **Ui Theme Ignore** to it.
+- Style from code: `UiThemeStyler.ApplyTo(transform)`.
 
-- Make your own theme: Create > Mishraz > Generic UI Kit > UI Theme (or duplicate the default), then drop it on the styler.
-- Leave something out: add **Ui Theme Ignore** to it. Kit prefabs are skipped automatically.
-- Hand-tweak after styling: untick **Auto Apply**, or call `GetComponent<UiThemeStyler>().Apply()` from code.
+Styling runs once per element, so colours you change afterwards are kept.
 
 ## Colours
 

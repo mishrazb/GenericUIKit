@@ -34,7 +34,10 @@ namespace GenericUIKit
         {
             if (_text == null) _text = GetComponent<TMP_Text>();
             // TMP creates its material lazily; setting the outline before then throws ArgumentNullException.
-            if (_text == null || _text.font == null || _text.fontSharedMaterial == null) return;
+            if (_text == null || !isActiveAndEnabled || _text.font == null || _text.fontSharedMaterial == null) return;
+            // The CanvasRenderer only gets its material once the label has been enabled and initialised.
+            var cr = _text.canvasRenderer;
+            if (cr == null || cr.materialCount == 0 || cr.GetMaterial() == null) return;
             if (Mathf.Approximately(_text.outlineWidth, width) && _text.outlineColor.Equals(color)) return;
             _text.outlineWidth = width;
             _text.outlineColor = color;

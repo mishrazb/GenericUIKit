@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6c71cd82fac445cabb7f7140527d801, type: 3}
   m_Name: UIKit_DefaultTheme
   m_EditorClassIdentifier: 
+  autoStyleCanvases: 1
   legacyFont: {fileID: 12800000, guid: d23e194fb8e2447bb6b503ce370746c6, type: 3}
   tmpFont: {fileID: 11400000, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
   textColor: {r: 1, g: 1, b: 1, a: 1}

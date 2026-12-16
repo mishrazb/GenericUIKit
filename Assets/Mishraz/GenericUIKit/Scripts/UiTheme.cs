@@ -12,6 +12,12 @@ namespace GenericUIKit
     [CreateAssetMenu(fileName = "UiTheme", menuName = "Mishraz/Generic UI Kit/UI Theme")]
     public class UiTheme : ScriptableObject
     {
+        /// <summary>The theme shipped in Resources, used when a styler has none assigned.</summary>
+        public static UiTheme Default => Resources.Load<UiTheme>("UIKit_DefaultTheme");
+
+        [Tooltip("Style every standard Unity control on every Canvas automatically (Editor and runtime). Untick to style only under a Ui Theme Styler.")]
+        public bool autoStyleCanvases = true;
+
         [Header("Fonts")]
         [Tooltip("Font for legacy UnityEngine.UI.Text.")]
         public Font legacyFont;
