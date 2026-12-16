@@ -8,7 +8,7 @@
 - README: render pipeline support and theming notes.
 - New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control on every Canvas is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out; `UiThemeStyler` for a per-container theme).
 - `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, `LoadScene` / Scene Buttons list, null-argument fix in `UiTextOutline`.
-- New `Overlay_ScrollView` prefab with a working vertical scroll view.
+- New `Overlay_ScrollView` prefab with a working vertical scroll view and blank space below the last item so the list scrolls fully.
 
 ## [1.2.0] - 2026-12-15
 - New `PointsHandler`: lerps a bar (Slider or width) and/or a number label when points are added or removed; `Has Max` off for plain counters (coins, score); code API with completion callbacks.

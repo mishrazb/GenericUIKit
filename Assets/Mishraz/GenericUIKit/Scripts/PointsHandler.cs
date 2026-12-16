@@ -153,7 +153,7 @@ namespace GenericUIKit
                 size.x = Mathf.Lerp(0f, _fullWidth, normalized);
                 targetRect.sizeDelta = size;
             }
-
+  
             if (label != null)
             {
                 float shown = (float)System.Math.Round(value, decimals);
@@ -169,4 +169,4 @@ namespace GenericUIKit
             duration = Mathf.Max(0f, duration);
         }
     }
-}
+} 

@@ -152,6 +152,12 @@ ui.LoadScene("UIKit_Demo_Level");                                              /
 
 Add an entry to **Scene Buttons** on `UiClickHanlder` (button + scene name), for example the victory screen's `NextButton` loading `UIKit_Demo_Level`. The scene unloads the current one and must be listed in **File > Build Settings**. The same call is public as `LoadScene(string)`.
 
+### Scroll view overlay
+
+`Overlay_ScrollView` is a vertical scroll view with a title, a close button and a scroll bar. Put your items under **Scroll Pane > Viewport > Content**; Content has a Vertical Layout Group and a Content Size Fitter, so it grows with its children and the scroll bar resizes itself.
+
+The Layout Group's **Padding > Bottom** (300) leaves blank space under the last item, so the end of the list can be scrolled clear of the pane edge and the Dismiss button. Change that value to make the space smaller or larger. The **Ui Scroll Fit** component on Scroll Pane re-measures Content every time the overlay is shown (so a hidden or scaled-down overlay never keeps a stale height), keeps at least its **Bottom Space** under the last item, and scrolls back to the top. Call `GetComponent<UiScrollFit>().Refresh()` after adding items from code. Open it with an Overlays entry like any other overlay.
+
 ### Styling standard Unity controls (Ui Theme)
 
 Standard Unity controls (Button, Slider, Toggle, Dropdown, Scrollbar, Input Field, Scroll View, Text) are skinned **automatically** with the kit sprites, the Fredoka font and the dark outline. There is nothing to set up: it runs on every Canvas, in the Editor and at runtime, and covers controls you add later. Sizes and positions are never changed, and kit prefabs are left alone.

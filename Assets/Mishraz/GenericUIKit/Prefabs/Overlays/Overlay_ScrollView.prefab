@@ -418,8 +418,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Scroll Panel
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 79459efec17a4d00a321bdcc27bbc385, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
+  m_sharedMaterial: {fileID: -5276109510080767992, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1041,10 +1041,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Welcome to the Generic UI Kit scroll view.\n\nEverything in this panel is a normal uGUI ScrollRect. The Content object has a Vertical Layout Group and a Content Size Fitter, so it grows with whatever you put inside it.\n\nAdd more text, buttons or prefabs under Content and the scroll bar resizes itself. Mouse wheel, touch drag and the scroll bar all work.\n\nPoints Handler: animate any number or bar with a lerp. Call AddPoints, RemovePoints or SetPoints from code, with an optional callback when the animation finishes.\n\nClick Handler: wire buttons to overlays and points in the Inspector, or drive everything from code with OpenOverlay, CloseOverlay and ChangePoints.\n\nOverlays: Fade, FadeScale and slide in from or out to any side, each with its own duration and ease curve for opening and closing.\n\nResult screen: stars pop in one by one, the score counts up, then the buttons slide in from the bottom. Call ReplayResultSequence to play it again.\n\nThemes: put a Ui Theme Styler on any container and every standard Unity button, slider, toggle, dropdown, scroll bar and text below it takes the kit style automatically.\n\nColours: the source PSD has one tint layer per colour family, so you can re-colour the whole kit in a few clicks.\n\nThat is the end of the list. Scroll back up or press the button below to close."
+  m_text: "Welcome to the Generic UI Kit scroll view.\n\nEverything in this panel is a normal uGUI ScrollRect. The Content object has a Vertical Layout Group and a Content Size Fitter, so it grows with whatever you put inside it.\n\nAdd more text, buttons or prefabs under Content and the scroll bar resizes itself. Mouse wheel, touch drag and the scroll bar all work.\n\nPoints Handler: animate any number or bar with a lerp. Call AddPoints, RemovePoints or SetPoints from code, with an optional callback when the animation finishes.\n\nClick Handler: wire buttons to overlays and points in the Inspector, or drive everything from code with OpenOverlay, CloseOverlay and ChangePoints.\n\nOverlays: Fade, FadeScale and slide in from or out to any side, each with its own duration and ease curve for opening and closing.\n\nResult screen: stars pop in one by one, the score counts up, then the buttons slide in from the bottom. Call ReplayResultSequence to play it again.\n\nThemes: every standard Unity button, slider, toggle, dropdown, scroll bar and text on a Canvas takes the kit style automatically.\n\nColours: the source PSD has one tint layer per colour family, so you can re-colour the whole kit in a few clicks.\n\nThat is the end of the list. Scroll back up or press the button below to close."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 655afc40763289f40a56cdcf69dae4c5, type: 2}
+  m_sharedMaterial: {fileID: 5252135043827685620, guid: 655afc40763289f40a56cdcf69dae4c5, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1236,6 +1236,7 @@ GameObject:
   - component: {fileID: 1607814533870377516}
   - component: {fileID: 234707006250592735}
   - component: {fileID: 4849356258097115437}
+  - component: {fileID: 7100000000000000003}
   m_Layer: 5
   m_Name: Scroll Pane
   m_TagString: Untagged
@@ -1349,7 +1350,7 @@ MonoBehaviour:
     m_Left: 24
     m_Right: 24
     m_Top: 24
-    m_Bottom: 48
+    m_Bottom: 300
   m_ChildAlignment: 0
   m_Spacing: 18
   m_ChildForceExpandWidth: 1
@@ -1368,8 +1369,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 5379593328129120592}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f57bec91f6c2, type: 3}
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!114 &7100000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8822170139943775743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f052641e99c49debef1b9a5c059429c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bottomSpace: 200
+  scrollToTopOnShow: 1
