@@ -8,8 +8,6 @@ namespace GenericUIKit.EditorTools
     [InitializeOnLoad]
     static class UiThemeAutoStyle
     {
-        static bool _queued;
-
         static UiThemeAutoStyle()
         {
             EditorApplication.hierarchyChanged += Queue;
@@ -19,15 +17,17 @@ namespace GenericUIKit.EditorTools
 
         static void Queue()
         {
-            if (_queued || Application.isPlaying) return;
-            _queued = true;
-            EditorApplication.delayCall += () =>
-            {
-                _queued = false;
-                if (Application.isPlaying || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
-                if (PrefabStageUtility.GetCurrentPrefabStage() != null) return;
-                UiThemeStyler.StyleAllCanvases();
-            };
+            if (Application.isPlaying) return;
+            // Removing before adding keeps exactly one pending call, so no static flag is needed.
+            EditorApplication.delayCall -= Run;
+            EditorApplication.delayCall += Run;
+        }
+
+        static void Run()
+        {
+            if (Application.isPlaying || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            if (PrefabStageUtility.GetCurrentPrefabStage() != null) return;
+            UiThemeStyler.StyleAllCanvases();
         }
     }
 }

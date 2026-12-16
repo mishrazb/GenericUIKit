@@ -31,3 +31,4 @@ Thumbs.db
 *.aab
 /Exports/
 /Packages/com.unity.asset-store-tools/*
+/Assets/TextMesh Pro/*
