@@ -129,23 +129,23 @@ namespace GenericUIKit
             [Header("1. Stars")]
             [Tooltip("Star objects in the order they should pop in.")]
             public RectTransform[] stars;
-            public float starInterval = 0.25f;
+            [Range(0f, 1.5f), Tooltip("Seconds between one star and the next.")] public float starInterval = 0.25f;
             [Range(0.05f, 2f)] public float starDuration = 0.45f;
             public AnimationCurve starEase = UiEase.OutBack();
 
             [Header("2. Score")]
             [Tooltip("A PointsHandler on the score text (Has Max off, Start Value 0, Label Format like +{0}).")]
             public PointsHandler score;
-            public float scoreValue = 250f;
-            public float scoreDelay = 0.15f;
+            [Min(0f)] public float scoreValue = 250f;
+            [Range(0f, 3f)] public float scoreDelay = 0.15f;
 
             [Header("3. Buttons")]
             [Tooltip("The buttons row/panel. A CanvasGroup is added automatically.")]
             public RectTransform buttons;
             [Range(0.05f, 2f)] public float buttonsDuration = 0.4f;
             [Tooltip("Pixels the panel rises from.")]
-            public float buttonsSlide = 160f;
-            public float buttonsDelay = 0.1f;
+            [Range(0f, 600f)] public float buttonsSlide = 160f;
+            [Range(0f, 3f)] public float buttonsDelay = 0.1f;
         }
 
         [SerializeField] List<ResultSequenceEntry> resultSequences = new List<ResultSequenceEntry>();
@@ -524,30 +524,39 @@ namespace GenericUIKit
 
         IEnumerator SequenceRoutine(ResultSequenceEntry q)
         {
+            // Clamp so a value dragged to something silly in the Inspector cannot break the sequence.
+            float starDuration = Mathf.Clamp(q.starDuration, 0.05f, 3f);
+            float starInterval = Mathf.Clamp(q.starInterval, 0f, 2f);
+            float buttonsDuration = Mathf.Clamp(q.buttonsDuration, 0.05f, 3f);
+            float buttonsSlide = Mathf.Clamp(q.buttonsSlide, 0f, 1000f);
+
+            // The score label may have just been enabled for the first time (its own Start Value runs then): zero it again.
+            if (q.score != null) q.score.SetPoints(0f, true);
+
             // 1. stars, one after the other
             foreach (var star in q.stars)
             {
                 if (star == null) continue;
-                ScaleIn(star, q.starDuration, 0f, 0f, q.starEase);
-                yield return Wait(q.starInterval);
+                ScaleIn(star, starDuration, 0f, 0f, q.starEase);
+                yield return Wait(starInterval);
             }
-            yield return Wait(q.starDuration * 0.6f);
+            yield return Wait(starDuration * 0.6f);
 
             // 2. score counts up (PointsHandler lerp), wait until it has finished
             if (q.score != null)
             {
-                yield return Wait(q.scoreDelay);
+                yield return Wait(Mathf.Max(0f, q.scoreDelay));
                 bool done = false;
-                q.score.SetPoints(q.scoreValue, false, () => done = true);
+                q.score.SetPoints(Mathf.Max(0f, q.scoreValue), false, () => done = true);
                 while (!done) yield return null;
             }
 
             // 3. buttons fade in from the bottom, then become clickable
             if (q.buttons != null)
             {
-                yield return Wait(q.buttonsDelay);
+                yield return Wait(Mathf.Max(0f, q.buttonsDelay));
                 var group = q.buttons.GetComponent<CanvasGroup>();
-                FadeInFromBottom(q.buttons, q.buttonsDuration, q.buttonsSlide, 0f, null, () =>
+                FadeInFromBottom(q.buttons, buttonsDuration, buttonsSlide, 0f, null, () =>
                 {
                     if (group != null) { group.interactable = true; group.blocksRaycasts = true; }
                 });

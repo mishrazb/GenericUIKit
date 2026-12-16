@@ -38,6 +38,9 @@ namespace GenericUIKit
         public Sprite buttonDisabled;
         public Color buttonColor = Color.white;
 
+        [Tooltip("Extra looks for buttons that carry a Ui Button Variant. Primary uses the Button sprites above.")]
+        public ButtonVariant[] buttonVariants = new ButtonVariant[0];
+
         [Header("Panels")]
         [Tooltip("Scroll views, dropdown lists, other panels.")] public Sprite panel;
         public Sprite panelInset;
@@ -61,8 +64,38 @@ namespace GenericUIKit
         public Sprite inputField;
 
         [Header("Dropdown")]
+        [Tooltip("The closed dropdown (the field you click).")] public Sprite dropdownField;
+        [Tooltip("Minimum text size for the dropdown field and its options. 0 keeps each label's own size.")] public int dropdownFontSize = 30;
+        [Tooltip("Minimum arrow size in pixels. 0 keeps the arrow's own size.")] public float dropdownArrowSize = 34f;
         public Sprite dropdownArrow;
-        public Sprite dropdownCheck;
+        public Color dropdownArrowColor = new Color32(0x3a, 0x3f, 0x52, 0xff);
+        [Tooltip("The popup behind the list of options.")] public Sprite dropdownList;
+        [Range(1f, 4f), Tooltip("Higher values draw thinner borders on the list popup.")] public float dropdownListBorderScale = 2f;
         [Tooltip("Row background in the open list.")] public Sprite dropdownItem;
+        public Color dropdownItemNormal = new Color(1f, 1f, 1f, 0f);
+        public Color dropdownItemHighlight = new Color32(0xc7, 0xe0, 0xff, 0xff);
+        public Color dropdownItemPressed = new Color32(0x9c, 0xc7, 0xff, 0xff);
+        public Color dropdownItemSelected = new Color32(0xe3, 0xef, 0xff, 0xff);
+        public Sprite dropdownCheck;
+
+        /// <summary>Sprites for a button variant. Primary returns the main Button sprites.</summary>
+        public bool TryGetButton(UiButtonStyle style, out Sprite normal, out Sprite pressed, out Sprite disabled)
+        {
+            normal = button; pressed = buttonPressed; disabled = buttonDisabled;
+            if (style == UiButtonStyle.Primary) return normal != null;
+            foreach (var v in buttonVariants)
+                if (v.style == style && v.normal != null) { normal = v.normal; pressed = v.pressed; disabled = v.disabled; break; }
+            return normal != null;
+        }
+    }
+
+    /// <summary>Look of one button variant inside a <see cref="UiTheme"/>.</summary>
+    [System.Serializable]
+    public struct ButtonVariant
+    {
+        public UiButtonStyle style;
+        public Sprite normal;
+        public Sprite pressed;
+        public Sprite disabled;
     }
 }

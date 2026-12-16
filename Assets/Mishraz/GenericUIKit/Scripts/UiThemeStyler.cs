@@ -39,7 +39,7 @@ namespace GenericUIKit
         {
             var t = UiTheme.Default;
             if (t == null || !t.autoStyleCanvases) return;
-            foreach (var c in FindObjectsOfType<Canvas>(true))
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (c.isRootCanvas && c.GetComponentInParent<UiThemeStyler>(true) == null) ApplyTo(c.transform, t);
         }
 
@@ -105,7 +105,7 @@ namespace GenericUIKit
             {
                 foreach (var s in All<Selectable>())
                 {
-                    if (Skip(s.transform)) continue;
+                    if (Skip(s.transform) || s.name == "Blocker") continue;   // Blocker: the full-screen click catcher a Dropdown creates
                     if (s is Dropdown || s is TMP_Dropdown) StyleDropdown(s);
                     else if (s is Slider sl) StyleSlider(sl);
                     else if (s is Scrollbar sb) StyleScrollbar(sb);
@@ -127,20 +127,25 @@ namespace GenericUIKit
             void StyleButton(Selectable b)
             {
                 var img = b.targetGraphic as Image;
-                if (img == null || theme.button == null || IsStyled(img, theme.button)) return;
-                SetImage(img, theme.button, theme.buttonColor);
-                SpriteSwap(b);
+                if (img == null) return;
+                var variant = b.GetComponent<UiButtonVariant>();
+                var style = variant != null ? variant.style : UiButtonStyle.Primary;
+                if (!theme.TryGetButton(style, out var normal, out var pressed, out var disabled)) return;
+                // A button with an explicit variant is always set to that look; others keep kit art they already have.
+                if (variant == null ? IsStyled(img, normal) : img.sprite == normal && b.spriteState.pressedSprite == (pressed != null ? pressed : normal)) return;
+                ForceImage(img, normal, theme.buttonColor);
+                SpriteSwap(b, normal, pressed, disabled);
             }
 
-            void SpriteSwap(Selectable b)
+            void SpriteSwap(Selectable b, Sprite normal, Sprite pressed, Sprite disabled)
             {
                 b.transition = Selectable.Transition.SpriteSwap;
                 b.spriteState = new SpriteState
                 {
-                    highlightedSprite = theme.button,
-                    selectedSprite = theme.button,
-                    pressedSprite = theme.buttonPressed != null ? theme.buttonPressed : theme.button,
-                    disabledSprite = theme.buttonDisabled != null ? theme.buttonDisabled : theme.button
+                    highlightedSprite = normal,
+                    selectedSprite = normal,
+                    pressedSprite = pressed != null ? pressed : normal,
+                    disabledSprite = disabled != null ? disabled : normal
                 };
                 Dirty(b);
             }
@@ -172,41 +177,109 @@ namespace GenericUIKit
 
             void StyleDropdown(Selectable dd)
             {
+                // The closed field: a white input-style box with dark text.
+                var field = theme.dropdownField != null ? theme.dropdownField : theme.button;
                 var img = dd.targetGraphic as Image;
-                if (img != null && theme.button != null && !IsStyled(img, theme.button))
+                if (img != null && field != null && img.sprite != field)
                 {
-                    SetImage(img, theme.button, theme.buttonColor);
-                    SpriteSwap(dd);
+                    ForceImage(img, field, Color.white);
+                    dd.transition = Selectable.Transition.ColorTint;
+                    dd.colors = new ColorBlock
+                    {
+                        normalColor = Color.white, highlightedColor = new Color32(0xe8, 0xf2, 0xff, 0xff),
+                        pressedColor = new Color32(0xc7, 0xe0, 0xff, 0xff), selectedColor = Color.white,
+                        disabledColor = new Color(0.75f, 0.75f, 0.75f, 0.6f), colorMultiplier = 1f, fadeDuration = 0.1f
+                    };
+                    Dirty(dd);
                 }
                 var arrow = dd.transform.Find("Arrow");
                 if (arrow != null)
                 {
                     var a = arrow.GetComponent<Image>();
-                    if (SetImage(a, theme.dropdownArrow, Color.white)) { a.type = Image.Type.Simple; a.preserveAspect = true; }
+                    if (Put(a, theme.dropdownArrow, theme.dropdownArrowColor)) { a.type = Image.Type.Simple; a.preserveAspect = true; }
+                    var ar = (RectTransform)arrow;
+                    if (theme.dropdownArrowSize > 0f && ar.sizeDelta.x < theme.dropdownArrowSize)
+                    { ar.sizeDelta = new Vector2(theme.dropdownArrowSize, theme.dropdownArrowSize); ar.anchoredPosition = new Vector2(-(theme.dropdownArrowSize * 0.5f + 8f), 0f); Dirty(ar); }
                 }
+
+                // The popup: a cream panel with thin borders, rows that light up under the pointer.
                 var template = dd.transform.Find("Template");
                 if (template == null) return;
-                SetImage(template.GetComponent<Image>(), theme.panel, theme.panelColor);
+                var listSprite = theme.dropdownList != null ? theme.dropdownList : theme.panel;
+                var panel = template.GetComponent<Image>();
+                if (panel != null && listSprite != null && panel.sprite != listSprite)
+                {
+                    ForceImage(panel, listSprite, Color.white);
+                    panel.pixelsPerUnitMultiplier = theme.dropdownListBorderScale;
+                }
                 var item = template.GetComponentInChildren<Toggle>(true);
                 if (item == null) return;
-                SetImage(item.targetGraphic as Image, theme.dropdownItem != null ? theme.dropdownItem : theme.button, Color.white);
+                var row = item.targetGraphic as Image;
+                var rowSprite = theme.dropdownItem != null ? theme.dropdownItem : theme.button;
+                if (row != null && rowSprite != null && row.sprite != rowSprite)
+                {
+                    ForceImage(row, rowSprite, Color.white);
+                    item.transition = Selectable.Transition.ColorTint;
+                    item.colors = new ColorBlock
+                    {
+                        normalColor = theme.dropdownItemNormal, highlightedColor = theme.dropdownItemHighlight,
+                        pressedColor = theme.dropdownItemPressed, selectedColor = theme.dropdownItemSelected,
+                        disabledColor = new Color(1f, 1f, 1f, 0.3f), colorMultiplier = 1f, fadeDuration = 0.08f
+                    };
+                    Dirty(item);
+                }
                 var chk = item.graphic as Image;
-                if (SetImage(chk, theme.dropdownCheck, Color.white)) chk.type = Image.Type.Simple;
+                if (Put(chk, theme.dropdownCheck, Color.white)) { chk.type = Image.Type.Simple; chk.preserveAspect = true; }
+
+                FixListLayout(template, item);
+                GrowDropdownText(dd);
+            }
+
+            void GrowDropdownText(Selectable dd)
+            {
+                if (theme.dropdownFontSize <= 0) return;
+                foreach (var tx in dd.GetComponentsInChildren<Text>(true))
+                    if (tx.fontSize < theme.dropdownFontSize) { tx.fontSize = theme.dropdownFontSize; Dirty(tx); }
+            }
+
+            // Unity sizes the open list from (Item height x options) + (Content height - Item height). When a dropdown has been
+            // resized in the scene those two disagree and the last row is clipped, so give the Content a little padding.
+            void FixListLayout(Transform template, Toggle item)
+            {
+                var itemRect = item.transform as RectTransform;
+                var content = itemRect != null ? itemRect.parent as RectTransform : null;
+                if (content == null || itemRect.rect.height <= 0f) return;
+                float wanted = Mathf.Round(itemRect.rect.height + 16f);
+                // Centre the item inside Content: its offset from its own anchor centre is (0.5 - anchorMid) x Content height.
+                float anchorMid = (itemRect.anchorMin.y + itemRect.anchorMax.y) * 0.5f;
+                float y = (0.5f - anchorMid) * wanted;
+                if (Mathf.Abs(content.sizeDelta.y - wanted) < 0.5f && Mathf.Abs(itemRect.anchoredPosition.y - y) < 0.5f) return;
+                content.sizeDelta = new Vector2(content.sizeDelta.x, wanted);
+                itemRect.anchoredPosition = new Vector2(itemRect.anchoredPosition.x, y);
+                Dirty(content); Dirty(itemRect);
             }
 
             // ---- text ----
 
             void StyleText(Text t)
             {
-                bool input = t.GetComponentInParent<InputField>(true) != null;
-                if (theme.legacyFont == null || t.font == theme.legacyFont) return;   // already styled
-                t.font = theme.legacyFont;
-                t.color = input ? theme.inputTextColor : theme.textColor;
-                if (theme.legacyFontSize > 0 && !input) t.fontSize = theme.legacyFontSize;
+                if (theme.legacyFont == null) return;
+                // Text on a light surface (input fields, dropdowns) is dark with no outline; other text is light with one.
+                bool dark = t.GetComponentInParent<InputField>(true) != null || t.GetComponentInParent<Dropdown>(true) != null;
                 var o = t.GetComponent<Outline>();
-                if (theme.legacyOutline != Vector2.zero && !input)
+                bool outlined = o != null && o.enabled;
+                if (t.font == theme.legacyFont)
+                {
+                    // Already styled. Only correct dark-surface text that was styled light by an older theme.
+                    if (!dark || (t.color == theme.inputTextColor && !outlined)) return;
+                }
+                t.font = theme.legacyFont;
+                t.color = dark ? theme.inputTextColor : theme.textColor;
+                if (theme.legacyFontSize > 0 && !dark) t.fontSize = theme.legacyFontSize;
+                if (theme.legacyOutline != Vector2.zero && !dark)
                 {
                     if (o == null) o = t.gameObject.AddComponent<Outline>();
+                    o.enabled = true;
                     o.effectColor = theme.outlineColor;
                     o.effectDistance = theme.legacyOutline;
                 }
@@ -241,6 +314,24 @@ namespace GenericUIKit
                 img.color = color;
                 Dirty(img);
                 return true;
+            }
+
+            // Sets sprite and colour when either differs, with no kit-art protection (for parts only a dropdown has).
+            bool Put(Image img, Sprite sprite, Color color)
+            {
+                if (img == null || sprite == null || (img.sprite == sprite && img.color == color)) return false;
+                img.sprite = sprite; img.color = color;
+                Dirty(img);
+                return true;
+            }
+
+            // Like SetImage but also replaces kit art (used where the look is chosen explicitly).
+            void ForceImage(Image img, Sprite sprite, Color color)
+            {
+                img.sprite = sprite;
+                img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
+                img.color = color;
+                Dirty(img);
             }
 
             bool IsStyled(Image img, Sprite target)

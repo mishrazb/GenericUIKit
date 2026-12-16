@@ -171,6 +171,10 @@ The style sheet is `Themes/Resources/UIKit_DefaultTheme`. Edit it to change any 
 
 Styling runs once per element, so colours you change afterwards are kept.
 
+**Button looks.** A standard Button is Primary (blue) by default. Add **Ui Button Variant** to pick another look: Primary (blue), Success (green), Danger (red), Warning (yellow), Special (purple) or Neutral (grey). The sprites for each look live in the theme's **Button Variants** list, so editing the theme restyles every button of that kind.
+
+**Dropdown.** The closed field is a white input box with dark text and an arrow. The open list is a cream popup with rows that light up under the pointer and a green tick on the selected option. Colours, sprites and sizes are in the theme's Dropdown section. If you resized a dropdown in the scene, the styler also fixes the template so the last option is not clipped.
+
 ## Colours
 
 Ink/outline `#1F2330` · Green `#3FBF5F` · Blue `#3B86E8` · Red `#E5484D` · Yellow `#F5B424` · Purple `#8B5CF6` · Grey `#9AA1AD` · Panel light `#F4ECDC` / `#FFFAF0` · Panel dark `#343A4A` / `#262B38`. Text on yellow uses ink, never white.

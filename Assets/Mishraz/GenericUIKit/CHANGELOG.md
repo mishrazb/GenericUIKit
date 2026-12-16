@@ -8,6 +8,9 @@
 - README: render pipeline support and theming notes.
 - New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control on every Canvas is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out; `UiThemeStyler` for a per-container theme).
 - `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, `LoadScene` / Scene Buttons list, null-argument fix in `UiTextOutline`.
+- Result sequence: fields are range-limited and clamped at runtime (a bad Inspector value can no longer make the stars pop in all at once); the score always starts from 0; `UiThemeStyler` uses `FindObjectsByType` (no deprecation warning in Unity 6).
+- `UiButtonVariant`: Primary, Success, Danger, Warning, Special and Neutral looks for standard Unity buttons, defined in the theme (`Button Variants`).
+- Standard Unity dropdown restyled: white field, cream list popup with highlighted rows and a green tick; template sizes fixed so the last option is not clipped; the full-screen Blocker the dropdown creates is never styled.
 - New `Overlay_ScrollView` prefab with a working vertical scroll view and blank space below the last item so the list scrolls fully.
 
 ## [1.2.0] - 2026-12-15
