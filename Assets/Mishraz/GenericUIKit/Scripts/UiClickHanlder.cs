@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -150,18 +149,9 @@ namespace GenericUIKit
 
         [SerializeField] List<ResultSequenceEntry> resultSequences = new List<ResultSequenceEntry>();
 
-        // ------------------------------------------------------------ scene loading
-
-        [Serializable]
-        public class SceneButtonEntry
-        {
-            [Tooltip("Button that loads the scene, e.g. the Next button in Overlay_Victory.")]
-            public Button button;
-            [Tooltip("Scene name or build path. It must be added to File > Build Settings.")]
-            public string sceneName = "UIKit_Demo_Level";
-        }
-
-        [SerializeField] List<SceneButtonEntry> sceneButtons = new List<SceneButtonEntry>();
+        [Header("Performance")]
+        [Tooltip("Gives each overlay its own nested Canvas so animating or updating an overlay does not rebuild the rest of the screen.")]
+        [SerializeField] bool isolateOverlayCanvases = true;
 
         readonly Dictionary<Transform, Coroutine> _helperRoutines = new Dictionary<Transform, Coroutine>();
         readonly Dictionary<ResultSequenceEntry, Coroutine> _sequenceRoutines = new Dictionary<ResultSequenceEntry, Coroutine>();
@@ -179,12 +169,6 @@ namespace GenericUIKit
             {
                 var entry = e; // capture per entry
                 Listen(entry.button, () => OnClick(entry));
-            }
-
-            foreach (var sb in sceneButtons)
-            {
-                var entry = sb;
-                Listen(entry.button, () => LoadScene(entry.sceneName));
             }
 
             foreach (var o in overlays)
@@ -393,18 +377,6 @@ namespace GenericUIKit
         /// Unloads the current scene and loads another one (Single mode).
         /// The scene must be listed in File > Build Settings.
         /// </summary>
-        public void LoadScene(string sceneName)
-        {
-            if (string.IsNullOrEmpty(sceneName)) { Debug.LogWarning("UiClickHanlder.LoadScene: scene name is empty."); return; }
-            if (!Application.CanStreamedLevelBeLoaded(sceneName))
-            {
-                Debug.LogError($"UiClickHanlder: scene '{sceneName}' is not in Build Settings (File > Build Settings > Add Open Scenes).");
-                return;
-            }
-            Time.timeScale = 1f;   // a paused game must not freeze the next scene
-            SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-        }
-
         // ------------------------------------------------- scale / fade helpers
 
         /// <summary>
@@ -582,6 +554,11 @@ namespace GenericUIKit
             var go = entry.overlay;
             var group = go.GetComponent<CanvasGroup>();
             if (group == null) group = go.AddComponent<CanvasGroup>();
+            if (isolateOverlayCanvases && go.GetComponent<Canvas>() == null && go.GetComponentInParent<Canvas>() != null)
+            {
+                go.AddComponent<Canvas>();             // own mesh batch: overlay animation no longer dirties the parent canvas
+                if (go.GetComponent<GraphicRaycaster>() == null) go.AddComponent<GraphicRaycaster>();
+            }
             var rect = (RectTransform)go.transform;
 
             state = new OverlayState

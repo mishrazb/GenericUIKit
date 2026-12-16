@@ -146,12 +146,7 @@ ui.ScaleIn(starRect, duration: 0.45f, fromScale: 0f, delay: 0.3f);            //
 ui.FadeInFromBottom(buttonsRect, duration: 0.4f, slideUp: 160f);              // fade + rise
 ui.PlayResultSequence(victoryOverlay);                                         // the whole intro
 ui.ReplayResultSequence();                                                    // replay element 0 (or ReplayResultSequence(index))
-ui.LoadScene("UIKit_Demo_Level");                                              // unload this scene, load another
 ```
-
-### Loading a scene from a button
-
-Add an entry to **Scene Buttons** on `UiClickHanlder` (button + scene name), for example the victory screen's `NextButton` loading `UIKit_Demo_Level`. The scene unloads the current one and must be listed in **File > Build Settings**. The same call is public as `LoadScene(string)`.
 
 ### Scroll view overlay
 

@@ -7,8 +7,10 @@
 - Source PSD is now themeable: one tint layer per colour (Color blend, clipped).
 - README: render pipeline support and theming notes.
 - New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control on every Canvas is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out; `UiThemeStyler` for a per-container theme).
-- `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, `LoadScene` / Scene Buttons list, null-argument fix in `UiTextOutline`.
+- `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, null-argument fix in `UiTextOutline`.
 - Result sequence: fields are range-limited and clamped at runtime (a bad Inspector value can no longer make the stars pop in all at once); the score always starts from 0; `UiThemeStyler` uses `FindObjectsByType` (no deprecation warning in Unity 6).
+- Demo scene optimised: camera without HDR / MSAA / occlusion culling and drawing only the UI layer; canvas sends only the vertex channels TextMeshPro needs; each overlay now gets its own nested Canvas (`Isolate Overlay Canvases` on `UiClickHanlder`) so animating one no longer rebuilds the whole screen.
+- Removed the bonus level scene and the Scene Buttons / `LoadScene` helpers from `UiClickHanlder` (the kit is UI only; load scenes with your own code).
 - `PointsHandler` **Play On Enable**: loading bars fill from 0 to Max by themselves when their object is enabled. `Overlay_Loading` uses it.
 - `UiSliderLabel`: shows a slider's value as text (e.g. `65%`) on legacy or TextMeshPro labels. Added a percentage slider to the demo's Legacy UI section.
 - `UiButtonVariant`: Primary, Success, Danger, Warning, Special and Neutral looks for standard Unity buttons, defined in the theme (`Button Variants`).
