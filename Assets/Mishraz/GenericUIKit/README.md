@@ -10,7 +10,7 @@ A casual-game UI kit for Unity uGUI: one sprite sheet with 128 sprites (icons, c
 
 ## Render pipelines
 
-Works the same in the **Built-in Render Pipeline, URP and HDRP**. The kit is uGUI only: sprites use Unity's default UI material, the one material (`Fonts/Fredoka-Bold SDF - Outline.mat`) uses TextMeshPro's own `TextMeshPro/Mobile/Distance Field` family shader, and there are no custom shaders, Standard-shader materials or pipeline-specific scripts. The demo canvas is Screen Space - Overlay, so no camera or lighting setup is needed.
+Works the same in the **Built-in Render Pipeline, URP and HDRP**. The kit is uGUI only: sprites use Unity's default UI material, the package ships no Material assets of its own (label outlines come from the small `UiTextOutline` component, applied to TextMeshPro's own material instance), and there are no custom shaders or pipeline-specific scripts. The demo canvas is Screen Space - Overlay, so no camera or lighting setup is needed.
 
 ## Install
 
@@ -126,6 +126,44 @@ void OnSceneChange() => ui.CloseAllOverlays();
 
 The same methods can be used from a normal Button `OnClick()` in the Inspector (pick the `UiClickHanlder` object, then `OpenOverlay` / `CloseOverlay` / `ToggleOverlay` and drag the overlay into the argument).
 Custom curves: `ui` entries accept any curve, or build one in code from `UiClickHanlder.UiEase` (`OutBack`, `InBack`, `OutCubic`, `InCubic`, `InOut`).
+
+### Result screen intro (stars, score, buttons)
+
+Add the victory overlay to **Result Sequences** on `UiClickHanlder` (it must also be in Overlays). When the overlay is opened through the handler it plays: **1.** the stars pop in one by one, **2.** the score counts up, **3.** the buttons panel fades in from the bottom.
+
+| Field | Set to |
+|---|---|
+| Stars | `Star1`, `Star2`, `Star3` in pop-in order |
+| Score | a `PointsHandler` on the reward `Amount` text: *Has Max* off, *Start Value* 0, *Label Format* `+{0}` |
+| Score Value | the final score, e.g. 250 |
+| Buttons | the `Buttons` row |
+
+The pieces are public helpers you can call yourself:
+
+```csharp
+ui.ScaleIn(starRect, duration: 0.45f, fromScale: 0f, delay: 0.3f);            // pop-in with overshoot
+ui.FadeInFromBottom(buttonsRect, duration: 0.4f, slideUp: 160f);              // fade + rise
+ui.PlayResultSequence(victoryOverlay);                                         // the whole intro
+ui.ReplayResultSequence();                                                    // replay element 0 (or ReplayResultSequence(index))
+ui.LoadScene("UIKit_Demo_Level");                                              // unload this scene, load another
+```
+
+### Loading a scene from a button
+
+Add an entry to **Scene Buttons** on `UiClickHanlder` (button + scene name), for example the victory screen's `NextButton` loading `UIKit_Demo_Level`. The scene unloads the current one and must be listed in **File > Build Settings**. The same call is public as `LoadScene(string)`.
+
+### Styling standard Unity controls (Ui Theme)
+
+The kit ships a style sheet, `Themes/UIKit_DefaultTheme`, and a component that applies it.
+
+1. Select the container that holds your standard Unity UI (Button, Slider, Toggle, Dropdown, Scrollbar, Input Field, Text).
+2. Add Component > **Mishraz > Generic UI Kit > Ui Theme Styler**. The default theme is assigned for you.
+
+Every control below that object now uses the kit sprites, the Fredoka font and the dark outline, in the Editor and at runtime. Controls you add later are styled too. Sizes and positions are never changed.
+
+- Make your own theme: Create > Mishraz > Generic UI Kit > UI Theme (or duplicate the default), then drop it on the styler.
+- Leave something out: add **Ui Theme Ignore** to it. Kit prefabs are skipped automatically.
+- Hand-tweak after styling: untick **Auto Apply**, or call `GetComponent<UiThemeStyler>().Apply()` from code.
 
 ## Colours
 

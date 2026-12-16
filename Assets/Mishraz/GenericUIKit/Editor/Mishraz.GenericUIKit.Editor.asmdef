@@ -2,6 +2,7 @@
     "name": "Mishraz.GenericUIKit.Editor",
     "rootNamespace": "GenericUIKit.EditorTools",
     "references": [
+        "Mishraz.GenericUIKit",
         "Unity.TextMeshPro",
         "Unity.TextMeshPro.Editor",
         "UnityEngine.UI",

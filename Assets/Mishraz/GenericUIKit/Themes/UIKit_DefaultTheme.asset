@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6c71cd82fac445cabb7f7140527d801, type: 3}
+  m_Name: UIKit_DefaultTheme
+  m_EditorClassIdentifier: 
+  legacyFont: {fileID: 12800000, guid: d23e194fb8e2447bb6b503ce370746c6, type: 3}
+  tmpFont: {fileID: 11400000, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
+  textColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineColor: {r: 0.12156863, g: 0.13725491, b: 0.1882353, a: 1}
+  inputTextColor: {r: 0.1882353, g: 0.2, b: 0.25882354, a: 1}
+  tmpOutlineWidth: 0.22
+  legacyOutline: {x: 2, y: -2}
+  legacyFontSize: 0
+  button: {fileID: -1998092180, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  buttonPressed: {fileID: 76922398, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  buttonDisabled: {fileID: 1821146384, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  buttonColor: {r: 1, g: 1, b: 1, a: 1}
+  panel: {fileID: -1325966504, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  panelInset: {fileID: 1276674917, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  panelColor: {r: 1, g: 1, b: 1, a: 1}
+  sliderTrack: {fileID: 1548941828, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  sliderFill: {fileID: 1659066105, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  sliderHandle: {fileID: 1390418996, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  scrollbarTrack: {fileID: 1548941828, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  scrollbarHandle: {fileID: 288139641, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  scrollbarHandleColor: {r: 0.41568628, g: 0.72156864, b: 1, a: 1}
+  toggleBox: {fileID: -707014391, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  toggleCheck: {fileID: -558355689, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  inputField: {fileID: 222693862, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  dropdownArrow: {fileID: 1316705151, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  dropdownCheck: {fileID: 2032945482, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}
+  dropdownItem: {fileID: 1821146384, guid: b8c5a7151e834d71bf909d5947ec85b5, type: 3}

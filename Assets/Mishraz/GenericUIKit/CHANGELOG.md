@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.1] - 2026-12-15
+- Removed the shipped outline Material (Asset Store SRP check): labels now get their outline from the new `UiTextOutline` component; prefabs updated.
+- Runtime scripts moved into an assembly definition (`Mishraz.GenericUIKit`).
+- Editor setup tool no longer keeps mutable static fields.
+- Source PSD is now themeable: one tint layer per colour (Color blend, clipped).
+- README: render pipeline support and theming notes.
+- New `UiTheme` style sheet and `UiThemeStyler`: add it to a container and every standard Unity control below is skinned with the kit sprites and font automatically (`UiThemeIgnore` opts out).
+- `PointsHandler` and `UiClickHanlder`: result-screen sequence (stars, score, buttons), `ReplayResultSequence`, `LoadScene` / Scene Buttons list, null-argument fix in `UiTextOutline`.
+- New `Overlay_ScrollView` prefab with a working vertical scroll view.
+
 ## [1.2.0] - 2026-12-15
 - New `PointsHandler`: lerps a bar (Slider or width) and/or a number label when points are added or removed; `Has Max` off for plain counters (coins, score); code API with completion callbacks.
 - New `UiClickHanlder`: wires buttons to PointsHandlers (Points Handler list) and to overlays (Overlays list) without Inspector OnClick.
