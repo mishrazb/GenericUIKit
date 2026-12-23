@@ -66,6 +66,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4711322836505948105}
   - component: {fileID: 1970576489776556309}
+  - component: {fileID: 1281615029108499803}
   m_Layer: 5
   m_Name: HUD_TopBar
   m_TagString: Untagged
@@ -88,8 +89,8 @@ RectTransform:
   - {fileID: 3212923237588398915}
   - {fileID: 6283406515092003815}
   - {fileID: 8706207014331463531}
-  - {fileID: 2312112093131930840}
-  - {fileID: 5703025116118265314}
+  - {fileID: 2627142159930746983}
+  - {fileID: 2313130104212802927}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -123,6 +124,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1281615029108499803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7025848577375312054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00f648716834ae84990eedb9be535dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  minScale: 0.4
 --- !u!1001 &1492754385006503859
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -227,7 +241,12 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 2100781815755762415}
   m_SourcePrefab: {fileID: 100100000, guid: 069e955b412af6c4886f1abf4445b001, type: 3}
---- !u!1 &1816068906327997925 stripped
+--- !u!224 &2313130104212802927 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 3796173464946469596, guid: 069e955b412af6c4886f1abf4445b001, type: 3}
+  m_PrefabInstance: {fileID: 1492754385006503859}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8507068523427536232 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7113569252257708763, guid: 069e955b412af6c4886f1abf4445b001, type: 3}
   m_PrefabInstance: {fileID: 1492754385006503859}
@@ -238,7 +257,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1816068906327997925}
+  m_GameObject: {fileID: 8507068523427536232}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
@@ -252,11 +271,6 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!224 &5703025116118265314 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 3796173464946469596, guid: 069e955b412af6c4886f1abf4445b001, type: 3}
-  m_PrefabInstance: {fileID: 1492754385006503859}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &5795900505164757804
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -265,6 +279,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4711322836505948105}
     m_Modifications:
+    - target: {fileID: 1823746306164235183, guid: 2ba42d99e5cf1f64d900758a5a66c76b, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 2935649779799526471, guid: 2ba42d99e5cf1f64d900758a5a66c76b, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -479,6 +497,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8124584478959721357, guid: f5ba9bfa30d22134a93503f9daa44a0f, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -487,7 +509,7 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 146604722893340329}
   m_SourcePrefab: {fileID: 100100000, guid: f5ba9bfa30d22134a93503f9daa44a0f, type: 3}
---- !u!1 &2195121753932151906 stripped
+--- !u!1 &1879581902164666589 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5627686817328367438, guid: f5ba9bfa30d22134a93503f9daa44a0f, type: 3}
   m_PrefabInstance: {fileID: 6056236076820246419}
@@ -498,7 +520,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2195121753932151906}
+  m_GameObject: {fileID: 1879581902164666589}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
@@ -512,7 +534,7 @@ MonoBehaviour:
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
---- !u!224 &2312112093131930840 stripped
+--- !u!224 &2627142159930746983 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8104625002702784500, guid: f5ba9bfa30d22134a93503f9daa44a0f, type: 3}
   m_PrefabInstance: {fileID: 6056236076820246419}
@@ -525,6 +547,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4711322836505948105}
     m_Modifications:
+    - target: {fileID: 445133725371706633, guid: 660b6d74b38c2fe4d8c6d45825200c69, type: 3}
+      propertyPath: 'm_ActiveFontFeatures.Array.data[0]'
+      value: 1801810542
+      objectReference: {fileID: 0}
     - target: {fileID: 2989291284665991178, guid: 660b6d74b38c2fe4d8c6d45825200c69, type: 3}
       propertyPath: m_Name
       value: HealthBar

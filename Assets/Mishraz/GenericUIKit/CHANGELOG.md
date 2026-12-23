@@ -16,6 +16,7 @@
 - `UiButtonVariant`: Primary, Success, Danger, Warning, Special and Neutral looks for standard Unity buttons, defined in the theme (`Button Variants`).
 - Standard Unity dropdown restyled: white field, cream list popup with highlighted rows and a green tick; template sizes fixed so the last option is not clipped; the full-screen Blocker the dropdown creates is never styled.
 - New `Overlay_ScrollView` prefab with a working vertical scroll view and blank space below the last item so the list scrolls fully.
+- Phones and tablets: the demo scene is one responsive layout (safe area, portrait and landscape canvas, columns that follow the screen width, scrolling content, HUD that scales to fit). New components `UiSafeArea`, `UiResponsiveCanvas`, `UiAdaptiveLayout` and `UiScaleToFit`; `HUD_TopBar` has `UiScaleToFit`.
 
 ## [1.2.0] - 2026-12-15
 - New `PointsHandler`: lerps a bar (Slider or width) and/or a number label when points are added or removed; `Has Max` off for plain counters (coins, score); code API with completion callbacks.

@@ -69,6 +69,10 @@ Each overlay stretches to fill its parent canvas, and its `Dim` layer blocks cli
 |---|---|
 | `PointsHandler` | Add to a bar (or any text). Lerps a Slider, a width and/or a number label. Untick **Has Max** for plain counters (coins, score). Tick **Play On Enable** for loading bars: the bar restarts at 0 and fills to Max by itself each time its object becomes active (e.g. when `Overlay_Loading` opens). |
 | `UiSliderLabel` | Add to any Slider (legacy Text or TextMeshPro label as a child). Shows the value as text such as `65%`; change the **Format** to `HP {0}` for a plain number. |
+| `UiSafeArea` | Put on a full-screen container under the Canvas and place your screen inside it. It follows the device's safe area (notches, rounded corners, home bar). |
+| `UiResponsiveCanvas` | Add next to the Canvas Scaler. Switches the reference resolution between landscape (1920x1080) and portrait (1080x1920) so the UI keeps a sensible size on phones and tablets. |
+| `UiAdaptiveLayout` | Add to a Grid Layout Group. Picks the number of columns from the available width (**Min Cell Width**, **Max Columns**) and sizes the cells to fill the row. |
+| `UiScaleToFit` | Add to a top bar laid out by a Layout Group (the HUD). It stretches on wide screens and scales the whole bar down on narrow ones, instead of squeezing its children. |
 | `UiClickHanlder` | One object that wires buttons without Inspector `OnClick`: **Points Handler** entries (button, handler, amount) and **Overlays** (open button, overlay, close button, open/close animation, duration and ease). |
 
 Calling it from your own game code, with an optional callback when the animation ends:
@@ -208,6 +212,18 @@ If a style has no entry in the theme, those buttons fall back to Primary, so a m
 **Different looks per screen.** Create another theme (**Create > Mishraz > Generic UI Kit > UI Theme**), give it its own Button Variants, and put a **Ui Theme Styler** on the container that should use it; buttons under it take their sprites from that theme instead of the default.
 
 **Dropdown.** The closed field is a white input box with dark text and an arrow. The open list is a cream popup with rows that light up under the pointer and a green tick on the selected option. Colours, sprites and sizes are in the theme's Dropdown section. If you resized a dropdown in the scene, the styler also fixes the template so the last option is not clipped.
+
+### Responsive layout (phones and tablets)
+
+The demo scene is one layout that reflows; there is no separate mobile scene. It is built from four small components you can use on your own canvas:
+
+1. **Canvas:** add `UiResponsiveCanvas` to the object that has the Canvas Scaler. In portrait the canvas switches to a 1080x1920 reference, in landscape to 1920x1080.
+2. **Notches:** create a full-screen child of the Canvas (anchors stretched, zero offsets), add `UiSafeArea`, and put your HUD and screens inside it. Full-screen backgrounds, such as an overlay's dim layer, can stay outside it.
+3. **Rows that become columns:** give a container a **Grid Layout Group** and add `UiAdaptiveLayout`. Set **Min Cell Width** (the narrowest a cell may get) and **Max Columns**; it uses as many columns as fit, from one on a phone in portrait to your maximum on a tablet or desktop. Set the cell **height** yourself. Put each item inside a cell object (a plain RectTransform) if you want it to keep its own size and sit centred in the cell.
+4. **Scrolling:** put the sections in a **Scroll Rect** with a Vertical Layout Group and a Content Size Fitter on its content, as in the demo (`Canvas > SafeArea > Scroll > Viewport > Content`). Content only scrolls when it is taller than the screen.
+5. **HUD bar:** `UiScaleToFit` on a top bar that has a Horizontal Layout Group (`HUD_TopBar` already has it).
+
+Tested in the Game view at 1080x2400 and 2400x1080 (phone), 1536x2048 and 2048x1536 (tablet) and 1920x1080 (desktop). Overlay panels (dialog, pause, victory, scroll list) already fit portrait and landscape; if you add a wide custom panel, anchor it to stretch with margins rather than giving it a fixed pixel width.
 
 ## Colours
 
