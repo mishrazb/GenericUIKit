@@ -33,12 +33,12 @@ namespace GenericUIKit
         [Tooltip("Font size for legacy Text. 0 keeps each label's own size.")] public int legacyFontSize = 0;
 
         [Header("Button")]
+        [Tooltip("A white sprite: each button is coloured through its Image colour.")]
         public Sprite button;
-        public Sprite buttonPressed;
-        public Sprite buttonDisabled;
-        public Color buttonColor = Color.white;
+        [Tooltip("Colour of Primary buttons (buttons without a Ui Button Variant).")]
+        public Color buttonColor = new Color32(0x40, 0x91, 0xfc, 0xff);
 
-        [Tooltip("Extra looks for buttons that carry a Ui Button Variant. Primary uses the Button sprites above.")]
+        [Tooltip("Colours for buttons that carry a Ui Button Variant. Primary uses Button Color.")]
         public ButtonVariant[] buttonVariants = new ButtonVariant[0];
 
         [Header("Panels")]
@@ -78,14 +78,13 @@ namespace GenericUIKit
         public Color dropdownItemSelected = new Color32(0xe3, 0xef, 0xff, 0xff);
         public Sprite dropdownCheck;
 
-        /// <summary>Sprites for a button variant. Primary returns the main Button sprites.</summary>
-        public bool TryGetButton(UiButtonStyle style, out Sprite normal, out Sprite pressed, out Sprite disabled)
+        /// <summary>Colour of a button style. Primary, or a style with no entry, uses Button Color.</summary>
+        public Color GetButtonColor(UiButtonStyle style)
         {
-            normal = button; pressed = buttonPressed; disabled = buttonDisabled;
-            if (style == UiButtonStyle.Primary) return normal != null;
-            foreach (var v in buttonVariants)
-                if (v.style == style && v.normal != null) { normal = v.normal; pressed = v.pressed; disabled = v.disabled; break; }
-            return normal != null;
+            if (style != UiButtonStyle.Primary)
+                foreach (var v in buttonVariants)
+                    if (v.style == style && v.color.a > 0f) return v.color;
+            return buttonColor;
         }
     }
 
@@ -94,8 +93,6 @@ namespace GenericUIKit
     public struct ButtonVariant
     {
         public UiButtonStyle style;
-        public Sprite normal;
-        public Sprite pressed;
-        public Sprite disabled;
+        public Color color;
     }
 }

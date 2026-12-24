@@ -173,43 +173,44 @@ Styling runs once per element, so colours you change afterwards are kept.
 
 ### Button variants
 
-A standard Button is **Primary** (blue). Add the **Ui Button Variant** component and pick a **Style** to change its look:
+Standard Unity Buttons use one white 9-sliced sprite (`Sprites/Button_White`) with **Color Tint**, so a button is whatever colour you set on its **Image**. A new button is **Primary** (blue). Add the **Ui Button Variant** component and pick a **Style** to take another theme colour:
 
-| Style | Look | Sprites |
-|---|---|---|
-| Primary | blue (default, no component needed) | `Button_Blue`, `_Pressed` |
-| Success | green | `Button_Green`, `_Pressed` |
-| Danger | red | `Button_Red`, `_Pressed` |
-| Warning | yellow | `Button_Yellow`, `_Pressed` |
-| Special | purple | `Button_Purple`, `_Pressed` |
-| Neutral | grey | `Button_Grey`, `_Pressed` |
+| Style | Colour |
+|---|---|
+| Primary | blue (default, no component needed) |
+| Success | green |
+| Danger | red |
+| Warning | yellow |
+| Special | purple |
+| Neutral | grey |
 
-The sprites for each style live in the theme (`Themes/Resources/UIKit_DefaultTheme`): Primary uses the theme's **Button** fields, every other style is an entry in its **Button Variants** list (Style, Normal, Pressed, Disabled). Changing an entry restyles every button of that style. The Style dropdown in the Inspector restyles the button right away.
+**Use any colour.** Set **Color** on the button's Image. It is kept until you pick a different Style. The Button's Highlighted, Pressed and Disabled colours tint on top of it.
+
+**Change what a style looks like.** Select the theme (`Themes/Resources/UIKit_DefaultTheme`): **Button Color** is Primary and **Button Variants** holds the other styles. Buttons with a Ui Button Variant take the new colour the next time they are styled (the hierarchy changes, a scene opens or Play starts), unless you changed their Image colour yourself.
 
 **Switch a style from code**
 
 ```csharp
 var v = button.GetComponent<UiButtonVariant>() ?? button.gameObject.AddComponent<UiButtonVariant>();
 v.style = UiButtonStyle.Danger;
-UiThemeStyler.ApplyTo(button.transform);      // re-skin this button now
+UiThemeStyler.ApplyTo(button.transform);      // re-colour this button now
 ```
-
-**Change what a style looks like.** Select the theme, open **Button Variants**, and drag different sprites into an entry. For example, point *Warning* at `Button_Purple` to make every Warning button purple. Sprites should be 9-sliced (set a Border in the Sprite Editor) so they stretch cleanly; the kit's `Button_*` sprites already are.
 
 **Add your own style** (for example *Gold*)
 
-1. Make the artwork: recolour the tint layer in `Source/GenericUIKit_Sprites.psd`, or draw your own normal, pressed and (optionally) disabled sprites, and slice them with a Border.
-2. Open `Scripts/UiButtonVariant.cs` and add the name **at the end** of the enum. Do not reorder the existing entries; the numbers are saved in your scenes.
+1. Open `Scripts/UiButtonVariant.cs` and add the name **at the end** of the enum. Do not reorder the existing entries; the numbers are saved in your scenes.
 
    ```csharp
    public enum UiButtonStyle { Primary = 0, Success = 1, Danger = 2, Warning = 3, Special = 4, Neutral = 5, Gold = 6 }
    ```
-3. Select the theme, click **+** under **Button Variants**, set **Style** to `Gold` and assign the sprites.
-4. Add **Ui Button Variant** to a button and choose `Gold`.
+2. Select the theme, click **+** under **Button Variants**, set **Style** to `Gold` and pick the colour.
+3. Add **Ui Button Variant** to a button and choose `Gold`.
 
-If a style has no entry in the theme, those buttons fall back to Primary, so a missing entry never leaves a button blank. Adding a style means editing the enum, so the kit must sit in your `Assets/` folder (a Package Manager install is read-only). To re-skin the existing styles instead, no code is needed.
+A style with no entry in the theme uses the Primary colour. Adding a style means editing the enum, so the kit must sit in your `Assets/` folder (a Package Manager install is read-only). Recolouring the existing styles needs no code.
 
-**Different looks per screen.** Create another theme (**Create > Mishraz > Generic UI Kit > UI Theme**), give it its own Button Variants, and put a **Ui Theme Styler** on the container that should use it; buttons under it take their sprites from that theme instead of the default.
+The coloured `Button_*` sprites and the kit's button prefabs are unchanged.
+
+**Different looks per screen.** Create another theme (**Create > Mishraz > Generic UI Kit > UI Theme**), give it its own button colours, and put a **Ui Theme Styler** on the container that should use it.
 
 **Dropdown.** The closed field is a white input box with dark text and an arrow. The open list is a cream popup with rows that light up under the pointer and a green tick on the selected option. Colours, sprites and sizes are in the theme's Dropdown section. If you resized a dropdown in the scene, the styler also fixes the template so the last option is not clipped.
 

@@ -13,7 +13,7 @@
 - Removed the bonus level scene and the Scene Buttons / `LoadScene` helpers from `UiClickHanlder` (the kit is UI only; load scenes with your own code).
 - `PointsHandler` **Play On Enable**: loading bars fill from 0 to Max by themselves when their object is enabled. `Overlay_Loading` uses it.
 - `UiSliderLabel`: shows a slider's value as text (e.g. `65%`) on legacy or TextMeshPro labels. Added a percentage slider to the demo's Legacy UI section.
-- `UiButtonVariant`: Primary, Success, Danger, Warning, Special and Neutral looks for standard Unity buttons, defined in the theme (`Button Variants`).
+- `UiButtonVariant`: Primary, Success, Danger, Warning, Special and Neutral colours for standard Unity buttons, defined in the theme (`Button Variants`). Buttons use one white sprite (`Button_White`) with Color Tint, and a colour set on the Image is kept.
 - Standard Unity dropdown restyled: white field, cream list popup with highlighted rows and a green tick; template sizes fixed so the last option is not clipped; the full-screen Blocker the dropdown creates is never styled.
 - New `Overlay_ScrollView` prefab with a working vertical scroll view and blank space below the last item so the list scrolls fully.
 - Phones and tablets: the demo scene is one responsive layout (safe area, portrait and landscape canvas, columns that follow the screen width, scrolling content, HUD that scales to fit). New components `UiSafeArea`, `UiResponsiveCanvas`, `UiAdaptiveLayout` and `UiScaleToFit`; `HUD_TopBar` has `UiScaleToFit`.

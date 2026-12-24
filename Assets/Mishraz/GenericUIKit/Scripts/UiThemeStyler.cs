@@ -91,12 +91,10 @@ namespace GenericUIKit
             readonly UiTheme theme;
             readonly bool restyleKit;
             readonly Transform root;
-            readonly Sprite kitSprite;
 
             public Worker(UiTheme theme, bool restyleKit, Transform root)
             {
                 this.theme = theme; this.restyleKit = restyleKit; this.root = root;
-                kitSprite = theme.button != null ? theme.button : theme.panel;
             }
 
             T[] All<T>() where T : Component => root.GetComponentsInChildren<T>(true);
@@ -124,29 +122,33 @@ namespace GenericUIKit
 
             // ---- controls ----
 
+            // A button gets the white sprite once and takes its colour from the Image, so a colour you set stays.
             void StyleButton(Selectable b)
             {
                 var img = b.targetGraphic as Image;
-                if (img == null) return;
+                if (img == null || theme.button == null) return;
                 var variant = b.GetComponent<UiButtonVariant>();
-                var style = variant != null ? variant.style : UiButtonStyle.Primary;
-                if (!theme.TryGetButton(style, out var normal, out var pressed, out var disabled)) return;
-                // A button with an explicit variant is always set to that look; others keep kit art they already have.
-                if (variant == null ? IsStyled(img, normal) : img.sprite == normal && b.spriteState.pressedSprite == (pressed != null ? pressed : normal)) return;
-                ForceImage(img, normal, theme.buttonColor);
-                SpriteSwap(b, normal, pressed, disabled);
+                if (variant != null)
+                {
+                    // Painted again only when the style, or the theme's colour for it, changes.
+                    var color = theme.GetButtonColor(variant.style);
+                    if (!variant.NeedsColor(color, img.color)) return;
+                    PaintButton(b, img, color);
+                    variant.Remember(color);
+                    Dirty(variant);
+                }
+                else if (!IsStyled(img, theme.button))
+                {
+                    // White is Unity's default for a new button; any other colour was chosen by you.
+                    PaintButton(b, img, img.color == Color.white ? theme.buttonColor : img.color);
+                }
             }
 
-            void SpriteSwap(Selectable b, Sprite normal, Sprite pressed, Sprite disabled)
+            void PaintButton(Selectable b, Image img, Color color)
             {
-                b.transition = Selectable.Transition.SpriteSwap;
-                b.spriteState = new SpriteState
-                {
-                    highlightedSprite = normal,
-                    selectedSprite = normal,
-                    pressedSprite = pressed != null ? pressed : normal,
-                    disabledSprite = disabled != null ? disabled : normal
-                };
+                ForceImage(img, theme.button, color);
+                b.transition = Selectable.Transition.ColorTint;
+                b.colors = ColorBlock.defaultColorBlock;
                 Dirty(b);
             }
 
@@ -308,7 +310,7 @@ namespace GenericUIKit
             bool SetImage(Image img, Sprite sprite, Color color)
             {
                 if (img == null || sprite == null || img.sprite == sprite) return false;
-                if (!restyleKit && img.sprite != null && kitSprite != null && img.sprite.texture == kitSprite.texture) return false;   // kit art stays
+                if (!restyleKit && img.sprite != null && IsKitArt(img.sprite)) return false;   // kit art stays
                 img.sprite = sprite;
                 img.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
                 img.color = color;
@@ -337,9 +339,13 @@ namespace GenericUIKit
             bool IsStyled(Image img, Sprite target)
             {
                 if (img.sprite == target) return true;
-                if (restyleKit || img.sprite == null || kitSprite == null) return false;
-                return img.sprite.texture == kitSprite.texture;   // a kit sprite (maybe another colour): keep it
+                if (restyleKit || img.sprite == null) return false;
+                return IsKitArt(img.sprite);   // a kit sprite (maybe another colour): keep it
             }
+
+            // Kit art shares a texture with the theme's panel (the sprite sheet) or its button.
+            bool IsKitArt(Sprite sprite) => SameTexture(sprite, theme.panel) || SameTexture(sprite, theme.button);
+            static bool SameTexture(Sprite a, Sprite b) => b != null && a.texture == b.texture;
 
             static bool Skip(Transform t) => t.GetComponentInParent<UiThemeIgnore>(true) != null;
             static bool InsideDropdown(Transform t) =>
@@ -348,7 +354,9 @@ namespace GenericUIKit
             static void Dirty(Object o)
             {
 #if UNITY_EDITOR
-                if (!Application.isPlaying) UnityEditor.EditorUtility.SetDirty(o);
+                if (Application.isPlaying) return;
+                UnityEditor.EditorUtility.SetDirty(o);
+                if (UnityEditor.PrefabUtility.IsPartOfPrefabInstance(o)) UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(o);
 #endif
             }
         }
