@@ -28,6 +28,8 @@ Full documentation: [Assets/Mishraz/GenericUIKit/README.md](Assets/Mishraz/Gener
 | `Assets/Mishraz/GenericUIKit/Source/` | Layered PSD with one named layer per sprite, shipped with the package |
 | `Tools/` | Python scripts that draw the sheet (`gen.py`), the previews (`preview.py`) and the PSD (`make_psd.py`) |
 
+To work on the kit itself, clone the repository, open it in Unity 6000.0.42f1 and run **Window > TextMeshPro > Import TMP Essential Resources**. Unity's TextMesh Pro files are not stored here.
+
 ## License
 
 The art is CC BY 4.0 and the code is MIT; see [LICENSE.md](LICENSE.md). The Fredoka font is under the SIL Open Font License 1.1. Copies from the Unity Asset Store are covered by the Asset Store EULA instead.
