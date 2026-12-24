@@ -30,3 +30,6 @@ Thumbs.db
 *.apk
 *.aab
 /Exports/
+/Packages/com.unity.asset-store-tools/*
+/Assets/TextMesh Pro/*
+/DemoVideos/*

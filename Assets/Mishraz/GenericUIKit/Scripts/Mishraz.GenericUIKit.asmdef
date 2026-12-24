@@ -1,0 +1,23 @@
+{
+    "name": "Mishraz.GenericUIKit",
+    "rootNamespace": "GenericUIKit",
+    "references": [
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.modules.physics2d",
+            "expression": "1.0.0",
+            "define": "UIKIT_PHYSICS_2D"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -50,19 +50,19 @@ namespace GenericUIKit
 
             [Header("Open")]
             public OpenAnimation openAnimation = OpenAnimation.FadeScale;
-            public float openDuration = 0.35f;
+            [Range(0.05f, 2f)] public float openDuration = 0.35f;
             [Tooltip("Easing for opening. Default overshoots slightly (out-back).")]
             public AnimationCurve openEase = UiEase.OutBack();
 
             [Header("Close")]
             public CloseAnimation closeAnimation = CloseAnimation.FadeScale;
-            public float closeDuration = 0.25f;
+            [Range(0.05f, 2f)] public float closeDuration = 0.25f;
             [Tooltip("Easing for closing. Default accelerates out (in-cubic).")]
             public AnimationCurve closeEase = UiEase.InCubic();
 
             [Header("Shared")]
             [Tooltip("FadeScale: scale the overlay starts from / shrinks to.")]
-            public float startScale = 0.8f;
+            [Range(0.1f, 3f)] public float startScale = 0.8f;
             [Tooltip("Hide the overlay when the scene starts.")]
             public bool startHidden = true;
         }
@@ -112,6 +112,51 @@ namespace GenericUIKit
             public Coroutine routine;
             public readonly List<Action> callbacks = new List<Action>();
         }
+
+        // ---------------------------------------------------------- result sequence
+
+        /// <summary>
+        /// Intro for a result / victory screen. Plays when its overlay is opened through this handler:
+        /// 1) the stars pop in one by one, 2) the score counts up, 3) the buttons fade in from the bottom.
+        /// </summary>
+        [Serializable]
+        public class ResultSequenceEntry
+        {
+            [Tooltip("The overlay (must also be in the Overlays list), e.g. Overlay_Victory.")]
+            public GameObject overlay;
+
+            [Header("1. Stars")]
+            [Tooltip("Star objects in the order they should pop in.")]
+            public RectTransform[] stars;
+            [Range(0f, 1.5f), Tooltip("Seconds between one star and the next.")] public float starInterval = 0.25f;
+            [Range(0.05f, 2f)] public float starDuration = 0.45f;
+            public AnimationCurve starEase = UiEase.OutBack();
+
+            [Header("2. Score")]
+            [Tooltip("A PointsHandler on the score text (Has Max off, Start Value 0, Label Format like +{0}).")]
+            public PointsHandler score;
+            [Min(0f)] public float scoreValue = 250f;
+            [Range(0f, 3f)] public float scoreDelay = 0.15f;
+
+            [Header("3. Buttons")]
+            [Tooltip("The buttons row/panel. A CanvasGroup is added automatically.")]
+            public RectTransform buttons;
+            [Range(0.05f, 2f)] public float buttonsDuration = 0.4f;
+            [Tooltip("Pixels the panel rises from.")]
+            [Range(0f, 600f)] public float buttonsSlide = 160f;
+            [Range(0f, 3f)] public float buttonsDelay = 0.1f;
+        }
+
+        [SerializeField] List<ResultSequenceEntry> resultSequences = new List<ResultSequenceEntry>();
+
+        [Header("Performance")]
+        [Tooltip("Gives each overlay its own nested Canvas so animating or updating an overlay does not rebuild the rest of the screen.")]
+        [SerializeField] bool isolateOverlayCanvases = true;
+
+        readonly Dictionary<Transform, Coroutine> _helperRoutines = new Dictionary<Transform, Coroutine>();
+        readonly Dictionary<ResultSequenceEntry, Coroutine> _sequenceRoutines = new Dictionary<ResultSequenceEntry, Coroutine>();
+        readonly Dictionary<Transform, Vector3> _restScale = new Dictionary<Transform, Vector3>();
+        readonly Dictionary<RectTransform, Vector2> _restPos = new Dictionary<RectTransform, Vector2>();
 
         readonly Dictionary<GameObject, OverlayState> _states = new Dictionary<GameObject, OverlayState>();
         readonly List<KeyValuePair<Button, UnityAction>> _listeners = new List<KeyValuePair<Button, UnityAction>>();
@@ -219,6 +264,12 @@ namespace GenericUIKit
             Pose from;
             if (open && !overlay.activeSelf)
             {
+                var seq = FindSequence(overlay);
+                if (seq != null)
+                {
+                    PrepareSequence(seq);                   // intro state before the first visible frame
+                    s.callbacks.Add(() => PlaySequence(seq));
+                }
                 from = HiddenPose(s, (int)s.entry.openAnimation);
                 ApplyPose(s, from);                         // no one-frame flash
                 overlay.SetActive(true);
@@ -231,7 +282,7 @@ namespace GenericUIKit
 
             var e = s.entry;
             Pose to = open ? s.shown : HiddenPose(s, (int)e.closeAnimation);
-            s.routine = StartCoroutine(Run(s, from, to, open ? e.openDuration : e.closeDuration,
+            s.routine = StartCoroutine(Run(s, from, to, Mathf.Clamp(open ? e.openDuration : e.closeDuration, 0.05f, 5f),
                                            open ? e.openEase : e.closeEase, !open));
         }
 
@@ -285,7 +336,7 @@ namespace GenericUIKit
             switch (kind)
             {
                 case 0: p.alpha = 0f; break;
-                case 1: p.alpha = 0f; p.scale = s.shown.scale * s.entry.startScale; break;
+                case 1: p.alpha = 0f; p.scale = s.shown.scale * Mathf.Clamp(Mathf.Abs(s.entry.startScale), 0.01f, 3f); break;
                 default:
                     var parent = s.rect.parent as RectTransform;
                     float w = Mathf.Max(parent != null ? parent.rect.width : 0f, s.rect.rect.width);
@@ -295,6 +346,194 @@ namespace GenericUIKit
                     break;
             }
             return p;
+        }
+
+        // ------------------------------------------------------------ replay / scenes
+
+        /// <summary>Replays the first Result Sequences entry (element 0). Wire it to a Replay button's OnClick().</summary>
+        public void ReplayResultSequence() => ReplayResultSequence(0);
+
+        /// <summary>
+        /// Replays a result sequence from the start: resets the stars, score and buttons, then plays them again.
+        /// Opens the overlay first if it is hidden.
+        /// </summary>
+        public void ReplayResultSequence(int index)
+        {
+            if (index < 0 || index >= resultSequences.Count)
+            {
+                Debug.LogWarning("UiClickHanlder: no Result Sequences entry at index " + index);
+                return;
+            }
+            var q = resultSequences[index];
+            if (q.overlay == null) return;
+
+            if (!q.overlay.activeInHierarchy) { OpenOverlay(q.overlay); return; }   // opening plays the sequence itself
+
+            PrepareSequence(q);
+            PlaySequence(q);
+        }
+
+        /// <summary>
+        /// Unloads the current scene and loads another one (Single mode).
+        /// The scene must be listed in File > Build Settings.
+        /// </summary>
+        // ------------------------------------------------- scale / fade helpers
+
+        /// <summary>
+        /// Scale helper: pops <paramref name="target"/> from <paramref name="fromScale"/> (x its normal scale)
+        /// up to normal. Default ease overshoots slightly. Great for stars, badges and rewards.
+        ///   ui.ScaleIn(star, 0.45f, 0f, delay: 0.3f, onComplete: () => Debug.Log("popped"));
+        /// </summary>
+        public void ScaleIn(RectTransform target, float duration = 0.45f, float fromScale = 0f,
+                            float delay = 0f, AnimationCurve ease = null, Action onComplete = null)
+        {
+            if (target == null) return;
+            if (!_restScale.TryGetValue(target, out var rest)) _restScale[target] = rest = target.localScale;
+            StopHelper(target);
+            _helperRoutines[target] = StartCoroutine(ScaleRoutine(target, rest, fromScale, Mathf.Max(0.05f, duration), delay, ease ?? UiEase.OutBack(), onComplete));
+        }
+
+        /// <summary>Fade a panel in while it rises from below (slideUp pixels). Uses a CanvasGroup (added if missing).</summary>
+        public void FadeInFromBottom(RectTransform target, float duration = 0.4f, float slideUp = 160f,
+                                     float delay = 0f, AnimationCurve ease = null, Action onComplete = null)
+        {
+            if (target == null) return;
+            if (!_restPos.TryGetValue(target, out var rest)) _restPos[target] = rest = target.anchoredPosition;
+            var group = target.GetComponent<CanvasGroup>();
+            if (group == null) group = target.gameObject.AddComponent<CanvasGroup>();
+            StopHelper(target);
+            _helperRoutines[target] = StartCoroutine(FadeRoutine(target, group, rest, slideUp, Mathf.Max(0.05f, duration), delay, ease ?? UiEase.OutCubic(), onComplete));
+        }
+
+        void StopHelper(Transform target)
+        {
+            if (_helperRoutines.TryGetValue(target, out var c) && c != null) StopCoroutine(c);
+            _helperRoutines.Remove(target);
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        static IEnumerator ScaleRoutine(RectTransform target, Vector3 rest, float from, float duration,
+                                        float delay, AnimationCurve ease, Action onComplete)
+        {
+            target.localScale = rest * from;
+            if (delay > 0f) yield return Wait(delay);
+            for (float t = 0f; t < 1f && target != null; t += Time.unscaledDeltaTime / duration)
+            {
+                target.localScale = Vector3.LerpUnclamped(rest * from, rest, ease.Evaluate(Mathf.Clamp01(t)));
+                yield return null;
+            }
+            if (target != null) target.localScale = rest;
+            onComplete?.Invoke();
+        }
+
+        static IEnumerator FadeRoutine(RectTransform target, CanvasGroup group, Vector2 rest, float slide, float duration,
+                                       float delay, AnimationCurve ease, Action onComplete)
+        {
+            group.alpha = 0f;
+            target.anchoredPosition = rest + Vector2.down * slide;
+            if (delay > 0f) yield return Wait(delay);
+            for (float t = 0f; t < 1f && target != null; t += Time.unscaledDeltaTime / duration)
+            {
+                float k = ease.Evaluate(Mathf.Clamp01(t));
+                group.alpha = Mathf.Clamp01(k);
+                target.anchoredPosition = Vector2.LerpUnclamped(rest + Vector2.down * slide, rest, k);
+                yield return null;
+            }
+            if (target != null) { group.alpha = 1f; target.anchoredPosition = rest; }
+            onComplete?.Invoke();
+        }
+
+        // ------------------------------------------------------- result sequence
+
+        /// <summary>Plays the star, score, buttons intro for an overlay in the Result Sequences list.</summary>
+        public void PlayResultSequence(GameObject overlay)
+        {
+            var seq = FindSequence(overlay);
+            if (seq == null) { Debug.LogWarning("UiClickHanlder: overlay is not in the Result Sequences list.", overlay); return; }
+            PrepareSequence(seq);
+            PlaySequence(seq);
+        }
+
+        ResultSequenceEntry FindSequence(GameObject overlay)
+        {
+            foreach (var e in resultSequences) if (e.overlay == overlay) return e;
+            return null;
+        }
+
+        void PrepareSequence(ResultSequenceEntry q)
+        {
+            foreach (var star in q.stars)
+            {
+                if (star == null) continue;
+                StopHelper(star);                           // a running pop-in from an earlier play must not fight the reset
+                if (!_restScale.ContainsKey(star)) _restScale[star] = star.localScale;
+                star.localScale = Vector3.zero;
+            }
+            if (q.score != null) q.score.SetPoints(0f, true);
+            if (q.buttons != null)
+            {
+                StopHelper(q.buttons);
+                if (_restPos.TryGetValue(q.buttons, out var restPos)) q.buttons.anchoredPosition = restPos;
+                else _restPos[q.buttons] = q.buttons.anchoredPosition;
+                var g = q.buttons.GetComponent<CanvasGroup>();
+                if (g == null) g = q.buttons.gameObject.AddComponent<CanvasGroup>();
+                g.alpha = 0f;
+                g.interactable = false;
+                g.blocksRaycasts = false;
+            }
+        }
+
+        void PlaySequence(ResultSequenceEntry q)
+        {
+            if (q.overlay == null || !q.overlay.activeInHierarchy) return;
+            if (_sequenceRoutines.TryGetValue(q, out var running) && running != null) StopCoroutine(running);   // restart cleanly
+            _sequenceRoutines[q] = StartCoroutine(SequenceRoutine(q));
+        }
+
+        IEnumerator SequenceRoutine(ResultSequenceEntry q)
+        {
+            // Clamp so a value dragged to something silly in the Inspector cannot break the sequence.
+            float starDuration = Mathf.Clamp(q.starDuration, 0.05f, 3f);
+            float starInterval = Mathf.Clamp(q.starInterval, 0f, 2f);
+            float buttonsDuration = Mathf.Clamp(q.buttonsDuration, 0.05f, 3f);
+            float buttonsSlide = Mathf.Clamp(q.buttonsSlide, 0f, 1000f);
+
+            // The score label may have just been enabled for the first time (its own Start Value runs then): zero it again.
+            if (q.score != null) q.score.SetPoints(0f, true);
+
+            // 1. stars, one after the other
+            foreach (var star in q.stars)
+            {
+                if (star == null) continue;
+                ScaleIn(star, starDuration, 0f, 0f, q.starEase);
+                yield return Wait(starInterval);
+            }
+            yield return Wait(starDuration * 0.6f);
+
+            // 2. score counts up (PointsHandler lerp), wait until it has finished
+            if (q.score != null)
+            {
+                yield return Wait(Mathf.Max(0f, q.scoreDelay));
+                bool done = false;
+                q.score.SetPoints(Mathf.Max(0f, q.scoreValue), false, () => done = true);
+                while (!done) yield return null;
+            }
+
+            // 3. buttons fade in from the bottom, then become clickable
+            if (q.buttons != null)
+            {
+                yield return Wait(Mathf.Max(0f, q.buttonsDelay));
+                var group = q.buttons.GetComponent<CanvasGroup>();
+                FadeInFromBottom(q.buttons, buttonsDuration, buttonsSlide, 0f, null, () =>
+                {
+                    if (group != null) { group.interactable = true; group.blocksRaycasts = true; }
+                });
+            }
+            _sequenceRoutines[q] = null;
         }
 
         // --------------------------------------------------------------- lookup
@@ -315,6 +554,11 @@ namespace GenericUIKit
             var go = entry.overlay;
             var group = go.GetComponent<CanvasGroup>();
             if (group == null) group = go.AddComponent<CanvasGroup>();
+            if (isolateOverlayCanvases && go.GetComponent<Canvas>() == null && go.GetComponentInParent<Canvas>() != null)
+            {
+                go.AddComponent<Canvas>();             // own mesh batch: overlay animation no longer dirties the parent canvas
+                if (go.GetComponent<GraphicRaycaster>() == null) go.AddComponent<GraphicRaycaster>();
+            }
             var rect = (RectTransform)go.transform;
 
             state = new OverlayState

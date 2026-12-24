@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6094789105505323344}
   - component: {fileID: 2842511190518561659}
   - component: {fileID: 7553809509736909753}
+  - component: {fileID: 968196408185819179}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -68,7 +69,7 @@ MonoBehaviour:
   m_text: Button
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 74871ecece1fb4c4896fdb01d5ea15b1, type: 2}
+  m_sharedMaterial: {fileID: -5276109510080767992, guid: 28ed3dbf5be31cc42be800627d67f610, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -255,3 +256,17 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &968196408185819179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5698972886273796155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b2e47d1c5a84f3e8a6d0c1f7e3b5a92, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.22
+  color: {r: 31, g: 35, b: 48, a: 255}

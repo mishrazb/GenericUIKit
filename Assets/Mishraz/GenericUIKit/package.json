@@ -1,6 +1,6 @@
 {
   "name": "com.mishraz.generic-ui-kit",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "displayName": "Generic UI Kit",
   "description": "Casual-game uGUI kit: a 128-sprite sheet (icons, coins, gems, items, buttons, toggles, tabs, progress and health bars, panels, overlays), Fredoka TextMeshPro fonts, prefabs and a demo scene. Run Tools > Generic UI Kit > Run Setup after installing.",
   "unity": "2022.3",

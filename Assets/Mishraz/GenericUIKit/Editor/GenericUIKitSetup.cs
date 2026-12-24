@@ -32,10 +32,14 @@ namespace GenericUIKit.EditorTools
         static readonly Color Ink = new Color32(0x1f, 0x23, 0x30, 0xff);
         static readonly Color BodyText = new Color32(0x3a, 0x3f, 0x4d, 0xff);
 
-        static string _root;
-        static Dictionary<string, Sprite> _sprites;
-        static TMP_FontAsset _fontBody, _fontTitle;
-        static Material _titleOutline;
+        // Mutable setup state lives on one readonly instance (no mutable static fields).
+        sealed class BuildState
+        {
+            public string root;
+            public Dictionary<string, Sprite> sprites;
+            public TMP_FontAsset fontBody, fontTitle;
+        }
+        static readonly BuildState State = new BuildState();
 
         [MenuItem("Tools/Generic UI Kit/Run Setup", priority = 0)]
         public static void RunSetup()
@@ -47,7 +51,7 @@ namespace GenericUIKit.EditorTools
             // Installed as a UPM package the art is read-only: copy it into Assets/ and build there.
             if (sheetPath.StartsWith("Packages/")) sheetPath = CopyArtFromPackage(sheetPath);
             if (sheetPath == null) return;
-            _root = Path.GetDirectoryName(Path.GetDirectoryName(sheetPath)).Replace('\\', '/'); // .../GenericUIKit
+            State.root = Path.GetDirectoryName(Path.GetDirectoryName(sheetPath)).Replace('\\', '/'); // .../GenericUIKit
 
             if (!SliceSheet(sheetPath)) return;
 
@@ -132,7 +136,7 @@ namespace GenericUIKit.EditorTools
         // ---------- 1. sprite sheet ----------
         static bool SliceSheet(string sheetPath)
         {
-            var jsonPath = _root + "/Data/UIKit_Sheet.json";
+            var jsonPath = State.root + "/Data/UIKit_Sheet.json";
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(jsonPath);
             if (json == null) { Debug.LogError("[Generic UI Kit] Missing " + jsonPath); return false; }
             var data = JsonUtility.FromJson<SheetData>(json.text);
@@ -189,24 +193,23 @@ namespace GenericUIKit.EditorTools
             dataProvider.Apply();
             ti.SaveAndReimport();
 
-            _sprites = AssetDatabase.LoadAllAssetsAtPath(sheetPath).OfType<Sprite>().ToDictionary(s => s.name);
-            Debug.Log($"[Generic UI Kit] Sliced {_sprites.Count} sprites.");
+            State.sprites = AssetDatabase.LoadAllAssetsAtPath(sheetPath).OfType<Sprite>().ToDictionary(s => s.name);
+            Debug.Log($"[Generic UI Kit] Sliced {State.sprites.Count} sprites.");
             return true;
         }
 
         // ---------- 2-3. fonts, prefabs, scene ----------
         static void BuildFontsPrefabsScene()
         {
-            if (_sprites == null || _sprites.Count == 0)
+            if (State.sprites == null || State.sprites.Count == 0)
             {
                 var sheet = FindSheet();
-                _sprites = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().ToDictionary(s => s.name);
+                State.sprites = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().ToDictionary(s => s.name);
             }
-            _fontBody = MakeFontAsset("Fredoka-SemiBold");
-            _fontTitle = MakeFontAsset("Fredoka-Bold");
-            _titleOutline = MakeOutlinePreset(_fontTitle);
+            State.fontBody = MakeFontAsset("Fredoka-SemiBold");
+            State.fontTitle = MakeFontAsset("Fredoka-Bold");
 
-            var prefabDir = EnsureFolder(_root + "/Prefabs");
+            var prefabDir = EnsureFolder(State.root + "/Prefabs");
             EnsureFolder(prefabDir + "/Buttons"); EnsureFolder(prefabDir + "/Bars"); EnsureFolder(prefabDir + "/HUD"); EnsureFolder(prefabDir + "/Overlays");
 
             var buttons = new Dictionary<string, GameObject>();
@@ -238,8 +241,8 @@ namespace GenericUIKit.EditorTools
 
         static TMP_FontAsset MakeFontAsset(string fileName)
         {
-            var fontPath = _root + $"/Fonts/{fileName}.ttf";
-            var assetPath = _root + $"/Fonts/{fileName} SDF.asset";
+            var fontPath = State.root + $"/Fonts/{fileName}.ttf";
+            var assetPath = State.root + $"/Fonts/{fileName} SDF.asset";
             var existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
             if (existing != null) return existing;
             var font = AssetDatabase.LoadAssetAtPath<Font>(fontPath);
@@ -258,22 +261,8 @@ namespace GenericUIKit.EditorTools
             return fa;
         }
 
-        static Material MakeOutlinePreset(TMP_FontAsset fa)
-        {
-            var path = _root + $"/Fonts/{fa.name} - Outline.mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
-            mat = new Material(fa.material) { name = fa.name + " - Outline" };
-            mat.EnableKeyword(ShaderUtilities.Keyword_Outline);
-            mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.22f);
-            mat.SetColor(ShaderUtilities.ID_OutlineColor, Ink);
-            mat.EnableKeyword(ShaderUtilities.Keyword_Underlay);
-            mat.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.12f, 0.14f, 0.19f, 0.9f));
-            mat.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.6f);
-            mat.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.22f);
-            AssetDatabase.CreateAsset(mat, path);
-            return mat;
-        }
+        // Outline comes from the UiTextOutline component, so no Material asset ships with the kit.
+        static void Outline(TMP_Text t) { t.gameObject.AddComponent<UiTextOutline>(); }
 
         // ---------- builders ----------
         static GameObject MakeButton(string color, string label)
@@ -290,9 +279,9 @@ namespace GenericUIKit.EditorTools
                 pressedSprite = S($"Button_{color}_Pressed"),
                 disabledSprite = S("Button_Grey")
             };
-            var t = Text("Label", go.transform, label, 40, color == "Yellow" ? Ink : Color.white, _fontTitle);
+            var t = Text("Label", go.transform, label, 40, color == "Yellow" ? Ink : Color.white, State.fontTitle);
             Stretch(t.rectTransform, 16, 18, 16, 8); // leave room for the bottom lip
-            if (color != "Yellow") t.fontSharedMaterial = _titleOutline;
+            if (color != "Yellow") Outline(t);
             return go;
         }
 
@@ -330,9 +319,9 @@ namespace GenericUIKit.EditorTools
             slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             slider.minValue = 0; slider.maxValue = 1; slider.value = value;
 
-            var t = Text("Label", barRoot.transform, label, 30, Color.white, _fontTitle);
+            var t = Text("Label", barRoot.transform, label, 30, Color.white, State.fontTitle);
             Stretch(t.rectTransform, iconSprite != null ? 34 : 0, 2, 0, 0);
-            t.fontSharedMaterial = _titleOutline;
+            Outline(t);
 
             if (iconSprite != null)
             {
@@ -353,7 +342,7 @@ namespace GenericUIKit.EditorTools
             var ic = Node("Icon", go.transform, 84, 84);
             var irt = (RectTransform)ic.transform; irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0, 0.5f); irt.anchoredPosition = Vector2.zero;
             Img(ic, icon, false, false);
-            var t = Text("Amount", pill.transform, amount, 34, Color.white, _fontTitle);
+            var t = Text("Amount", pill.transform, amount, 34, Color.white, State.fontTitle);
             Stretch(t.rectTransform, 44, 0, 62, 0); t.alignment = TextAlignmentOptions.Center;
             var plus = Instance(plusPrefab, pill.transform, "PlusButton");
             var pl = (RectTransform)plus.transform; pl.sizeDelta = new Vector2(52, 52);
@@ -402,8 +391,8 @@ namespace GenericUIKit.EditorTools
             var r = Node("Header", panel.transform, width, 110);
             var rt = (RectTransform)r.transform; rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1); rt.pivot = new Vector2(0.5f, 0.5f); rt.anchoredPosition = new Vector2(0, 0);
             Img(r, sprite, true, false);
-            var t = Text("Title", r.transform, title, 48, Color.white, _fontTitle);
-            Stretch(t.rectTransform, 70, 26, 70, 4); t.fontSharedMaterial = _titleOutline;
+            var t = Text("Title", r.transform, title, 48, Color.white, State.fontTitle);
+            Stretch(t.rectTransform, 70, 26, 70, 4); Outline(t);
         }
 
         static GameObject Row(Transform parent, string name, float w, float h, float y, float spacing)
@@ -428,7 +417,7 @@ namespace GenericUIKit.EditorTools
         {
             var go = OverlayRoot("Overlay_Dialog", out var panel, "Panel_Light", new Vector2(760, 520));
             Ribbon(panel, "Ribbon_Red", "Title", 560);
-            var body = Text("Message", panel.transform, "Are you sure you want to continue? Unsaved progress will be lost.", 34, BodyText, _fontBody);
+            var body = Text("Message", panel.transform, "Are you sure you want to continue? Unsaved progress will be lost.", 34, BodyText, State.fontBody);
             Stretch(body.rectTransform, 70, 170, 70, 90);
             var row = Row(panel.transform, "Buttons", 640, 104, 44, 32);
             LabeledButton(buttons["Red"], row.transform, "NoButton", "No", 280);
@@ -485,7 +474,7 @@ namespace GenericUIKit.EditorTools
         static GameObject MakeLoading(GameObject progress)
         {
             var go = OverlayRoot("Overlay_Loading", out var panel, "Panel_Dark", new Vector2(640, 260));
-            var t = Text("Title", panel.transform, "Loading...", 46, Color.white, _fontTitle);
+            var t = Text("Title", panel.transform, "Loading...", 46, Color.white, State.fontTitle);
             Stretch(t.rectTransform, 40, 140, 40, 40);
             var bar = Instance(progress, panel.transform, "ProgressBar");
             ((RectTransform)bar.transform).anchoredPosition = new Vector2(0, -50);
@@ -495,7 +484,7 @@ namespace GenericUIKit.EditorTools
         static void MakeDemoScene(GameObject hud, Dictionary<string, GameObject> buttons, Dictionary<string, GameObject> icons,
                                   GameObject progress, GameObject energy, GameObject xp, GameObject[] overlays)
         {
-            var scenePath = EnsureFolder(_root + "/Scenes") + "/UIKit_Demo.unity";
+            var scenePath = EnsureFolder(State.root + "/Scenes") + "/UIKit_Demo.unity";
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var cam = new GameObject("Main Camera", typeof(Camera)).GetComponent<Camera>();
@@ -551,7 +540,7 @@ namespace GenericUIKit.EditorTools
         // ---------- helpers ----------
         static Sprite S(string name)
         {
-            if (_sprites.TryGetValue(name, out var s)) return s;
+            if (State.sprites.TryGetValue(name, out var s)) return s;
             Debug.LogWarning("[Generic UI Kit] Missing sprite " + name);
             return null;
         }
